@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { changeTagsAction, undoAddAction, undoUploadAction } from "@/app/actions/items";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 import { uploadItem } from "@/lib/upload";
 import { UploadQueue, type QueueEntry } from "@/lib/upload-queue";
 
@@ -15,13 +16,19 @@ import { UploadQueue, type QueueEntry } from "@/lib/upload-queue";
 let queue: UploadQueue | null = null;
 const NONE: readonly QueueEntry[] = [];
 
+/** Adds already have the next pages read fresh (see /api/items); tag changes and undos ask for it here. */
+function afterChange<T extends { ok: boolean }>(result: T): T {
+  if (result.ok) readFreshAfterChange();
+  return result;
+}
+
 export function uploadQueue(): UploadQueue {
   if (queue) return queue;
   const created = new UploadQueue({
     upload: uploadItem,
-    changeTags: changeTagsAction,
-    undoAdd: undoAddAction,
-    undoUpload: undoUploadAction,
+    changeTags: (itemId, tags) => changeTagsAction(itemId, tags).then(afterChange),
+    undoAdd: (itemId) => undoAddAction(itemId).then(afterChange),
+    undoUpload: (clientRef) => undoUploadAction(clientRef).then(afterChange),
     preview: (thumb) => URL.createObjectURL(thumb),
     release: (preview) => URL.revokeObjectURL(preview),
   });

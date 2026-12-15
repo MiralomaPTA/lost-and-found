@@ -6,7 +6,7 @@ import { logActivity } from "@/server/activity";
 import { getDeps } from "@/server/deps";
 import { ConflictError } from "@/server/docs";
 import { changeItems } from "@/server/items";
-import { currentAdmin } from "@/server/session";
+import { currentAdmin, readYourWrites } from "@/server/session";
 import { updateSettings, type Settings } from "@/server/settings";
 import { isTotalName, resetTotal, TOTAL_LABELS } from "@/server/totals";
 import { addEntry, BIN_DESCRIPTION_MAX, cleanBinDescription, editEntry, renameOnList, reorderEntries, type ListChange, type ListKind } from "@/server/tag-lists";
@@ -61,7 +61,10 @@ async function changeList(kind: unknown, action: string, apply: (settings: Setti
         const renamed = renameOnList(file, kind, from, to);
         return renamed > 0 ? { value: file, result: renamed } : { result: 0 };
       });
-      if (count > 0) message = `${count} ${count === 1 ? "item is" : "items are"} now tagged “${to}”.`;
+      if (count > 0) {
+        message = `${count} ${count === 1 ? "item is" : "items are"} now tagged “${to}”.`;
+        await readYourWrites();
+      }
     }
     if (outcome.changed || outcome.renamed) {
       await logActivity(deps, { actor: admin.phoneId, as_admin: true, action, detail: outcome.renamed ? { list: kind, from: outcome.renamed.from, to: outcome.renamed.to } : { list: kind } });
@@ -106,6 +109,7 @@ export async function resetTotalAction(prev: FormState, formData: FormData): Pro
       return { value: next, result: was };
     });
     await logActivity(deps, { actor: admin.phoneId, as_admin: true, action: "total_reset", detail: { total: name, was } });
+    await readYourWrites();
     refresh();
     return { ...NO_STATE, saved: `${TOTAL_LABELS[name]}: back to 0 (it was ${was.toLocaleString("en-US")}).`, attempt };
   } catch (error) {

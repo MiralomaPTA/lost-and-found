@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { claimAction, unclaimAction } from "@/app/actions/claims";
 import { countOpenClaims, type CardState } from "@/components/claims/claim-state";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 
 /**
  * Claiming from the grid and the item page (spec section 2): one tap, no
@@ -132,6 +133,7 @@ export function ClaimsProvider({
         return OFFLINE;
       }
       if (result.ok) {
+        readFreshAfterChange();
         claimedHere.set(target.id, result.claimId);
         rememberNamed();
         set(target.id, { kind: "mine", claimId: result.claimId });
@@ -187,6 +189,7 @@ export function ClaimsProvider({
         return;
       }
       if (result.ok) {
+        readFreshAfterChange();
         claimedHere.delete(target.id);
         set(target.id, { kind: "open" });
         setToast(0);
