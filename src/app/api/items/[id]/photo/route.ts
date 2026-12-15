@@ -20,7 +20,7 @@ import { currentAdmin } from "@/server/session";
 const MAX_BODY = PHOTO_MAX_BYTES + THUMB_MAX_BYTES + 100_000;
 
 export async function POST(request: NextRequest, context: RouteContext<"/api/items/[id]/photo">) {
-  if (!fromThisSite(request)) return answer(403, { ok: false, message: "This can only be sent from the lost-and-found site." });
+  if (!fromThisSite(request)) return answer(403, { ok: false, message: "This can only be sent from the Lost & Found site." });
   const admin = await currentAdmin();
   if (!admin) return answer(401, { ok: false, message: "This phone can't open this. Tap Enter a new code at the bottom of any page." });
   const { id } = await context.params;
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/ite
   } catch (error) {
     if (error instanceof ConflictError) {
       await removeNew();
-      return answer(503, { ok: false, message: "Lots of changes are happening at once. Try again." });
+      return answer(503, { ok: false, message: "Lots of people are making changes right now. Please try again." });
     }
     // Unclear whether the list took the change: keep the new photo if the item uses it.
     const used = await loadItems(deps, { fresh: true })

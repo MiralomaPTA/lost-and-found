@@ -100,7 +100,7 @@ describe("the code box", () => {
   it("makes a browser wait after 5 wrong codes, even for the right one", async () => {
     for (let i = 1; i <= 4; i++) {
       const state = await submit(enterCodeAction, { code: `wrong${i}` });
-      expect(state.error).toMatch(/doesn't match/);
+      expect(state.error).toMatch(/isn't right/);
       expect(state.values?.code).toBe(`wrong${i}`);
     }
     expect((await submit(enterCodeAction, { code: "wrong5" })).error).toMatch(/5 wrong codes/);
@@ -123,7 +123,7 @@ describe("the code box", () => {
 
   it("takes the school code again from a phone that's already in (Enter a new code), and goes home", async () => {
     await redirectOf(submit(enterCodeAction, { code: "otters" }));
-    expect((await submit(enterCodeAction, { code: "wrong" })).error).toMatch(/doesn't match/);
+    expect((await submit(enterCodeAction, { code: "wrong" })).error).toMatch(/isn't right/);
     expect(h.jar.get(TRIES_COOKIE)).toBe("1.0");
     expect(await redirectOf(submit(enterCodeAction, { code: "otters" }))).toBe("/");
     const visitor = await getVisitor();
@@ -214,7 +214,7 @@ describe("admin actions", () => {
   it("say 'try again' when settings.json keeps changing underneath", async () => {
     await becomeAdminViaForm();
     store.arm(99);
-    expect((await submit(changeSchoolCodeAction, { code: "beavers" })).error).toMatch(/Try again/);
+    expect((await submit(changeSchoolCodeAction, { code: "beavers" })).error).toMatch(/try again/i);
   });
 
   it("leaving admin keeps the school code", async () => {

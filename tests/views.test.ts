@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { gridSearch, NO_FILTERS, parseGridQuery, type GridQuery } from "@/lib/grid-query";
-import { archiveKey, findArchivedItem, type Archive } from "@/server/archives";
 import { addItem, claimItem, emptyItemsFile, markNotThere, unclaimItem, type ItemsFile } from "@/server/items";
 import { startingSettings } from "@/server/settings";
-import { archivedItemView, cardView, gridItems, itemPageView, myItemsView, openClaimCount, swatchFor } from "@/server/views";
-import { PHONE_A, PHONE_B, PHONE_C, photoNames, testDeps } from "./helpers";
+import { cardView, gridItems, itemPageView, myItemsView, offListView, openClaimCount, swatchFor } from "@/server/views";
+import { PHONE_A, PHONE_B, PHONE_C, photoNames } from "./helpers";
 
 const NOW = new Date("2026-12-07T18:00:00Z");
 const settings = startingSettings(NOW, null);
@@ -101,74 +100,20 @@ describe("the item page", () => {
   });
 });
 
-function archiveOf(file: ItemsFile, date: string): Archive {
-  return {
-    version: 1,
-    date,
-    done_at: `${date}T23:00:00Z`,
-    done_by: PHONE_A,
-    donated_count: 0,
-    picked_up_count: 0,
-    items: file.items.map((item) => ({ ...item, photo: null, thumb: null })),
-  };
-}
-
 describe("old links", () => {
-  it("finds an item from before a clear-out, and stops looking when it can't be there", async () => {
-    const t = testDeps();
-    const nov = bin([{ daysAgo: 30 }, { daysAgo: 29 }]);
-    nov.items[0].status = "donated";
-    nov.items[0].donated_at = "2026-11-14T03:00:00Z";
-    nov.items[1].status = "removed";
-    await t.store.put(archiveKey("2026-11-13"), new TextEncoder().encode(JSON.stringify(archiveOf(nov, "2026-11-13"))));
+  it("says an item went at a clear-out when its number was handed out before the list started", () => {
     const current = { ...emptyItemsFile(), next_number: 5, last_clear_out: { date: "2026-11-13", done_at: "2026-11-13T23:00:00Z" } };
     current.items = bin([{ daysAgo: 1 }, { daysAgo: 0 }]).items.map((item, i) => ({ ...item, id: `L-000${i + 3}` }));
-
-    const found = await findArchivedItem(t.deps, current, "L-0001");
-    expect(found?.item.id).toBe("L-0001");
-    expect(archivedItemView(found!.item, settings)).toMatchObject({ kind: "archived", donatedOn: "Nov 13" });
-    const removed = await findArchivedItem(t.deps, current, "L-0002");
-    expect(archivedItemView(removed!.item, settings)).toEqual({ kind: "removed" });
-    // On the current list's range, or never handed out: no archive reads at all.
-    expect(await findArchivedItem(t.deps, current, "L-0003")).toBeNull();
-    expect(await findArchivedItem(t.deps, current, "L-0009")).toBeNull();
-  });
-
-  it("searches newest archive first and stops once the archives are older than the ID", async () => {
-    const t = testDeps();
-    const put = (date: string, file: ItemsFile, ids: string[]) => {
-      const archive = archiveOf(file, date);
-      archive.items = archive.items.map((item, i) => ({ ...item, id: ids[i] }));
-      return t.store.put(archiveKey(date), new TextEncoder().encode(JSON.stringify(archive)));
-    };
-    await put("2026-09-11", bin([{ daysAgo: 90 }]), ["L-0001"]);
-    const oct = bin([{ daysAgo: 60 }, { daysAgo: 59, type: "Hoodie" }]);
-    oct.items[1].status = "claimed";
-    await put("2026-10-09", oct, ["L-0002", "L-0003"]);
-    // L-0004 was never saved (a number can be skipped).
-    await put("2026-11-13", bin([{ daysAgo: 30 }, { daysAgo: 29 }]), ["L-0005", "L-0006"]);
-    const current = { ...emptyItemsFile(), next_number: 8, last_clear_out: { date: "2026-11-13", done_at: "2026-11-13T23:00:00Z" } };
-    current.items = bin([{ daysAgo: 0 }]).items.map((item) => ({ ...item, id: "L-0007" }));
-
-    const reads: string[] = [];
-    const get = t.store.get.bind(t.store);
-    t.store.get = async (key) => {
-      reads.push(key);
-      return get(key);
-    };
-    const claimedOne = await findArchivedItem(t.deps, current, "L-0003");
-    expect(archivedItemView(claimedOne!.item, settings)).toMatchObject({ kind: "archived", type: "Hoodie", donatedOn: null });
-    expect(reads).toEqual(["archive/2026-11-13.json", "archive/2026-10-09.json"]);
-    reads.length = 0;
-    // Newer than everything in October's archive and not in November's: September is never read.
-    expect(await findArchivedItem(t.deps, current, "L-0004")).toBeNull();
-    expect(reads).toEqual(["archive/2026-11-13.json", "archive/2026-10-09.json"]);
-    expect((await findArchivedItem(t.deps, current, "L-0001"))?.archive.date).toBe("2026-09-11");
+    expect(offListView(current, "L-0001")).toEqual({ kind: "cleared" });
+    // Never handed out yet.
+    expect(offListView(current, "L-0009")).toBeNull();
+    // No clear-out yet: a number that isn't on the list never was.
+    expect(offListView({ ...current, last_clear_out: null }, "L-0001")).toBeNull();
   });
 });
 
 describe("My items", () => {
-  it("lists this phone's claims, newest first, and the last clear-out's as picked up", () => {
+  it("lists this phone's claims, newest first", () => {
     const file = bin([{ daysAgo: 3 }, { daysAgo: 2, type: "Hoodie" }, { daysAgo: 1, type: "Lunch box" }, { daysAgo: 0, type: "Shoes" }]);
     const at = (daysAgo: number) => new Date(NOW.getTime() - daysAgo * DAY);
     claimItem(file, { itemId: "L-0001", phoneId: PHONE_B, name: "Lee", claimId: "c-0000000001" }, at(3));
@@ -177,19 +122,7 @@ describe("My items", () => {
     claimItem(file, { itemId: "L-0004", phoneId: PHONE_C, name: "Other", claimId: "c-0000000004" }, at(0));
     unclaimItem(file, { itemId: "L-0002", claimId: "c-0000000002", phoneId: PHONE_B }, at(1));
     markNotThere(file, { itemId: "L-0003", claimId: "c-0000000003", phoneId: PHONE_B }, NOW);
-
-    const old = bin([{ daysAgo: 40, type: "Backpack" }]);
-    old.items[0].claims.push({
-      id: "c-00000000aa",
-      device_id: PHONE_B,
-      name: "Lee",
-      claimed_at: at(30).toISOString(),
-      status: "picked up",
-      ended_at: at(25).toISOString(),
-      ended_by: PHONE_A,
-      note: null,
-    });
-    const view = myItemsView(file, archiveOf(old, "2026-11-13"), PHONE_B, NOW);
+    const view = myItemsView(file, PHONE_B, NOW);
 
     expect(view.current.map((r) => [r.itemId, r.state])).toEqual([
       ["L-0003", "not there"],
@@ -197,8 +130,6 @@ describe("My items", () => {
     ]);
     expect(view.current[0]).toMatchObject({ claimed: "Claimed yesterday", notThere: "today", href: null });
     expect(view.current[1]).toMatchObject({ type: "Jacket", title: "Jacket · Navy", claimed: "Claimed Fri, Dec 4", href: "/items/L-0001" });
-    expect(view.pickedUp).toEqual([expect.objectContaining({ itemId: "L-0001", state: "picked up", thumb: null })]);
-    expect(view.clearOutDate).toBe("Nov 13");
     expect(JSON.stringify(view)).not.toMatch(/[abc]{32}/);
     expect(openClaimCount(file, PHONE_B)).toBe(1);
     expect(openClaimCount(file, null)).toBe(0);

@@ -29,7 +29,7 @@ export function ClearOutButton({ confirmation }: { confirmation: ClearOutConfirm
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const result = await clearOutAction(confirmation.date).catch(() => ({ ok: false as const, message: "Couldn't reach the lost and found. Reload the page to see whether it was done." }));
+    const result = await clearOutAction(confirmation.date).catch(() => ({ ok: false as const, message: "We couldn't reach the Lost & Found. Reload the page to see if it went through." }));
     setBusy(false);
     if (!result.ok) {
       setProblem(result.message);

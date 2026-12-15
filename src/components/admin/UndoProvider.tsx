@@ -124,7 +124,7 @@ function Bar({ offer, onClose, onSpoken }: { offer: Offer; onClose: (id: number,
           onClick={async () => {
             if (busy || !offer.undo) return;
             setBusy(true);
-            const failure = await offer.undo().catch(() => "Couldn't reach the lost and found. Try again.");
+            const failure = await offer.undo().catch(() => "We couldn't reach the Lost & Found. Please try again.");
             setBusy(false);
             if (failure) {
               // Undo can't work now: the bar becomes a plain notice and goes as usual.

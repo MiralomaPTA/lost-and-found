@@ -50,7 +50,7 @@ export function adminCodeProblem(code: string, schoolCode: string | null): strin
     words.some((word) => word.length < ADMIN_CODE_RULES.minWordLength) ||
     normalized.length < ADMIN_CODE_RULES.minLength
   ) {
-    return `Use at least ${ADMIN_CODE_RULES.minWords} words of ${ADMIN_CODE_RULES.minWordLength} or more letters (${ADMIN_CODE_RULES.minLength}+ characters in all), such as three random words. Shorter codes can be guessed.`;
+    return `Use at least ${ADMIN_CODE_RULES.minWords} words, each with ${ADMIN_CODE_RULES.minWordLength} or more letters (${ADMIN_CODE_RULES.minLength}+ characters in all). Three random words work well. Shorter codes are easy to guess.`;
   }
   if (normalized.length > ADMIN_CODE_RULES.maxLength) return `Keep the admin code under ${ADMIN_CODE_RULES.maxLength} characters.`;
   if (schoolCode && sameCode(normalized, schoolCode)) return "The admin code can't be the same as the school code.";

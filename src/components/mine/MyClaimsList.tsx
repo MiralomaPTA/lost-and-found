@@ -8,7 +8,7 @@ import { forgetClaimHere } from "@/components/claims/ClaimsProvider";
 import { forgetGridOrigin } from "@/components/nav-origin";
 import type { MyClaimState, MyClaimView } from "@/server/views";
 
-const OFFLINE = "Couldn't reach the lost and found. Check the connection and try again.";
+const OFFLINE = "We couldn't reach the Lost & Found. Check your connection and try again.";
 const BAR_MS = 10_000;
 
 const BADGES: Record<MyClaimState, { text: string; className: string }> = {

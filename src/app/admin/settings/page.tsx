@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { leaveAdminAction } from "@/app/actions/codes";
 import { BinDescriptionForm } from "@/components/admin/BinDescriptionForm";
 import { TagListEditor, type TagEntry } from "@/components/admin/TagListEditor";
@@ -43,7 +42,7 @@ export default async function SettingsPage() {
 
       {!settings.school_code && (
         <p role="status" className="notice bg-warn-soft text-warn">
-          Set the school code to open the lost and found. Until then, only admins can get in.
+          Set the school code to open the Lost & Found. Until then, only admins can get in.
         </p>
       )}
 
@@ -64,8 +63,7 @@ export default async function SettingsPage() {
         </h2>
         <CodeSettingForm which="admin" current={settings.admin_code} />
         <p className="hint">
-          Share it only with PTA admins. Changing it turns every other admin phone back into an ordinary one, so give the new code to the admins who should keep
-          access.
+          Share it only with PTA admins. If you change it, every other admin phone goes back to normal. So give the new code to the admins who should keep access.
         </p>
       </section>
 
@@ -98,7 +96,7 @@ export default async function SettingsPage() {
           Current list (CSV)
         </a>
         <p className="hint">
-          Every item since the last clear-out, with who added and claimed it. Each clear-out&apos;s CSV is on the <Link href="/admin/clear-out">Clear out</Link> tab.
+          Every item since the last clear-out, with who added and claimed it.
         </p>
       </section>
 

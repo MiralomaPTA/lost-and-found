@@ -16,7 +16,7 @@ function listOf(count: number, at = NOW): ItemsFile {
   return file;
 }
 const claim = (file: ItemsFile, itemId: string, claimId: string, at = NOW) => claimItem(file, { itemId, phoneId: PHONE_B, name: "Lee family", claimId }, at);
-const clearOut = (file: ItemsFile, at: Date) => closeList(file, { date: "2026-12-11", adminId: PHONE_C, adminName: "Dana K.", run: "0123456789abcdef" }, at);
+const clearOut = (file: ItemsFile, at: Date) => closeList(file, { date: "2026-12-11", run: "0123456789abcdef" }, at);
 
 describe("the totals", () => {
   it("count what's on the list: posted, claimed and kept, and nothing donated yet", () => {
@@ -57,8 +57,8 @@ describe("the totals", () => {
   it("start a list from before totals with what its past clear-outs recorded", () => {
     const file = listOf(2);
     file.clear_outs = [
-      { date: "2026-11-13", done_at: "2026-11-13T23:00:00Z", done_by_name: "Dana K.", donated: 30, picked_up: 12, removed: 3 },
-      { date: "2026-10-09", done_at: "2026-10-09T23:00:00Z", done_by_name: "Dana K.", donated: 20, picked_up: 8, removed: 2 },
+      { date: "2026-11-13", done_at: "2026-11-13T23:00:00Z", donated: 30, picked_up: 12, removed: 3 },
+      { date: "2026-10-09", done_at: "2026-10-09T23:00:00Z", donated: 20, picked_up: 8, removed: 2 },
     ];
     expect(totalsOf(file)).toEqual({ posted: 75 + 2, claimed: 20, donated: 50 });
   });
@@ -100,7 +100,7 @@ describe("the totals", () => {
     const { next } = clearOut(file, later(60));
     expect(totalsOf(next)).toEqual({ posted: 5, claimed: 0, donated: 5 });
     // An old server's clear-out: it adds its summary but leaves the totals as they were.
-    next.clear_outs = [...(next.clear_outs ?? []), { date: "2027-01-08", done_at: later(90).toISOString(), done_by_name: "Dana K.", donated: 7, picked_up: 2, removed: 1 }];
+    next.clear_outs = [...(next.clear_outs ?? []), { date: "2027-01-08", done_at: later(90).toISOString(), donated: 7, picked_up: 2, removed: 1 }];
     expect(totalsOf(next)).toEqual({ posted: 15, claimed: 2, donated: 12 });
     // The next new-server clear-out counts it once, and doesn't add it again.
     const { next: after } = clearOut(next, later(120));

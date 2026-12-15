@@ -16,7 +16,7 @@ import { activeColors, activeTypes } from "@/server/views";
 export type ItemChangeResult = { ok: true } | { ok: false; message: string };
 
 const NO_CODE = "Enter the school code first.";
-const BUSY = "Lots of changes are happening at once. Try again.";
+const BUSY = "Lots of people are making changes right now. Please try again.";
 const GONE = "This item isn't on the list any more.";
 
 async function visitorWithCode() {
@@ -48,7 +48,7 @@ export async function undoAddAction(itemId: unknown): Promise<ItemChangeResult> 
       const messages = {
         gone: GONE,
         taken: "Someone has already claimed it, so it stays on the list.",
-        late: `It's been on the list too long to undo here. To have it removed, email the PTA.`,
+        late: `It's been up too long to undo here. Email the PTA to have it taken down.`,
       };
       return { ok: false, message: messages[outcome.reason] };
     }
@@ -75,7 +75,7 @@ export async function undoUploadAction(clientRef: unknown): Promise<ItemChangeRe
       return result.ok ? { value: file, result } : { result };
     });
     if (!outcome.ok) {
-      return { ok: false, message: outcome.reason === "taken" ? "Someone has already claimed it, so it stays on the list." : `It's been on the list too long to undo here.` };
+      return { ok: false, message: outcome.reason === "taken" ? "Someone has already claimed it, so it stays on the list." : `It's been up too long to undo here.` };
     }
     if (outcome.item) await logActivity(deps, { actor: visitor.phoneId, as_admin: visitor.isAdmin, action: "add_undone", item_id: outcome.item.id });
     return { ok: true };

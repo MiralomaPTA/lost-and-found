@@ -41,8 +41,8 @@ export function SendToFriend({ src, itemId }: { src: string; itemId: string }) {
 
   function send() {
     setMessage("");
-    const text = `Is this yours? It's in the Miraloma lost and found: ${window.location.origin}/items/${itemId}`;
-    const failed = () => setMessage("Couldn't send it from here. Save the photo and send it yourself.");
+    const text = `Is this yours? It's in the Miraloma Lost & Found: ${window.location.origin}/items/${itemId}`;
+    const failed = () => setMessage("It didn't send from here. Save the photo and send it yourself.");
     // Closing the share sheet, or a second tap while it's open, isn't a failure.
     const unlessDismissed = (error: unknown) => {
       const name = (error as Error)?.name;
@@ -62,7 +62,7 @@ export function SendToFriend({ src, itemId }: { src: string; itemId: string }) {
       if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
         // The promise goes into the ClipboardItem so the copy itself still happens within the tap.
         navigator.clipboard.write([new ClipboardItem({ "image/png": asPng(file) })]).then(
-          () => setMessage("Photo copied. Paste it into a message, and say it's in the Miraloma lost and found."),
+          () => setMessage("Photo copied. Paste it into a message, and say it's in the Miraloma Lost & Found."),
           () => copyText(text),
         );
         return;

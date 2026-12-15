@@ -21,8 +21,8 @@ import { changeAdminCode, changeSchoolCode, loadSettings } from "@/server/settin
 
 const LOCKED = "That's 5 wrong codes in a row. Wait a minute, then try again.";
 const TOO_MANY_FROM_ADDRESS = "Too many wrong codes from this network. Wait 15 minutes, then try again.";
-const NOT_ADMIN = "This phone isn't an admin any more. The admin code may have changed: tap Enter a new code at the bottom of the page and type the new one.";
-const BUSY = "Lots of changes are happening at once. Try again.";
+const NOT_ADMIN = "This phone isn't an admin anymore. The admin code may have changed. Tap Enter a new code at the bottom of the page, then type the new one.";
+const BUSY = "Lots of people are making changes right now. Please try again.";
 
 /** Runs a change that writes JSON files, turning a lost race into a "try again" message. */
 async function orTryAgain(attempt: number, run: () => Promise<FormState>): Promise<FormState> {
@@ -57,7 +57,7 @@ export async function enterCodeAction(prev: FormState, formData: FormData): Prom
     const next = recordWrongCode(tries, nowMs);
     await writeTries(next);
     if (isLocked(next, nowMs)) return { error: LOCKED, attempt, values };
-    return { error: "That code doesn't match. It's in the Dragon Digest and on the sign at the bin.", attempt, values };
+    return { error: "That code isn't right. You'll find it in the Dragon Digest and on the sign at the bin.", attempt, values };
   }
 
   await clearTries();
@@ -89,12 +89,12 @@ export async function saveNameAction(prev: FormState, formData: FormData): Promi
   const visitor = await getVisitor();
   if (!visitor.phoneId || !visitor.canBrowse) return { error: "Enter the school code first.", attempt };
   const name = cleanName(formData.get("name"));
-  if (!name) return { error: "Type a name, such as “Lee family, Rm 12”.", attempt };
+  if (!name) return { error: "Please add a name, like “Lee family, Rm 12”.", attempt };
   const deps = await getDeps();
   const phoneId = visitor.phoneId;
   const outcome = await orTryAgain(attempt, async () => {
     await setDeviceName(deps, phoneId, name);
-    await logActivity(deps, { actor: phoneId, as_admin: visitor.isAdmin, action: "name_changed", detail: { name } });
+    await logActivity(deps, { actor: phoneId, as_admin: visitor.isAdmin, action: "name_changed" });
     return {};
   });
   if (outcome.error) return { ...outcome, values: { name } };

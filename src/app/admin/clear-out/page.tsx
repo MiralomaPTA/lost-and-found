@@ -26,12 +26,12 @@ export const maxDuration = 60;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** Admin *Clear out* (spec section 7): the button and the next date, the coming dates, and the past clear-outs with their CSVs. */
+/** Admin *Clear out* (spec section 7): the button and the next date, the coming dates, and the past clear-outs' counts. */
 export default async function ClearOutPage() {
   const { settings } = await requireAdmin();
   const deps = await getDeps();
   const file = await loadItems(deps, { fresh: true });
-  // Finishes a clear-out that stopped partway, and retries photos it couldn't delete.
+  // Finishes forgetting the last clear-out's list, and retries photos it couldn't delete.
   tidyAfterAdminPage(deps, { force: true });
   const today = pacificDate(deps.now());
   const plan = clearOutPlan(today, settings.clear_out_changes, file);
@@ -59,7 +59,7 @@ export default async function ClearOutPage() {
               <Tile count={counts.claimed} text={counts.claimed === 1 ? "open claim, would close as picked up" : "open claims, would close as picked up"} />
             </div>
             <p className="text-sm leading-snug text-body">
-              On the day, volunteers bag up everything in the bin and donate it. Then tap Clear out here. Nothing happens on its own.
+              On the day, volunteers bag up the whole bin and donate it. Then tap Clear out here. Nothing happens on its own.
               {counts.removed === 1 ? " The removed item's photo is deleted too." : counts.removed > 1 ? ` The photos of the ${counts.removed} removed items are deleted too.` : ""}
             </p>
             {plan.kind === "extra" && (
@@ -87,7 +87,7 @@ export default async function ClearOutPage() {
           Past clear-outs
         </h2>
         {past.length === 0 ? (
-          <p className="text-sm text-muted">None yet. After each one, its items are here as a CSV.</p>
+          <p className="text-sm text-muted">None yet. After each one, its counts show up here.</p>
         ) : (
           <ul className="flex flex-col">
             {past.map((entry) => {
@@ -97,20 +97,11 @@ export default async function ClearOutPage() {
                   <div className="flex min-w-0 flex-1 flex-col gap-px">
                     <span className="text-[15px] font-bold">{dayLabel(entry.date)}</span>
                     <span className="text-xs text-muted">
-                      {ranOn !== entry.date ? `Done ${dateLabel(entry.done_at)} by ` : "Done by "}
-                      {entry.done_by_name} · {entry.donated} donated · {entry.picked_up} picked up
+                      {ranOn !== entry.date ? `Done ${dateLabel(entry.done_at)} · ` : ""}
+                      {entry.donated} donated · {entry.picked_up} picked up
                       {entry.removed ? ` · ${entry.removed} removed` : ""}
                     </span>
                   </div>
-                  <a
-                    href={`/admin/clear-out/${entry.date}.csv`}
-                    download
-                    aria-label={`Download the ${dayLabel(entry.date)} clear-out as CSV`}
-                    className="inline-flex h-10 flex-none items-center gap-1.5 rounded-[10px] border border-field bg-white px-3 text-sm font-bold text-ink no-underline hover:bg-page hover:text-ink"
-                  >
-                    <DownloadIcon />
-                    CSV
-                  </a>
                 </li>
               );
             })}
@@ -150,13 +141,13 @@ function Tile({ count, text }: { count: number; text: string }) {
   );
 }
 
-/** The confirmation's words, in the spec's: "This marks the 214 items still on the list as donated, closes 37 claims as picked up, and removes all their photos." */
+/** The confirmation's words, in the spec's: "This marks the 214 items still on the list as donated, closes 37 claims as picked up, and deletes their photos and names, keeping only the counts." */
 function confirmation(plan: Exclude<ClearOutPlan, { kind: "done" }>, counts: ClearOutCounts): ClearOutConfirmation {
   const title = plan.kind === "due" ? `Clear out the ${shortDayLabel(plan.date)} bin?` : "Clear out the bin now?";
   const parts = [
     counts.available > 0 ? `marks the ${plural(counts.available, "item")} still on the list as donated` : null,
     counts.claimed > 0 ? `closes ${plural(counts.claimed, "claim")} as picked up` : null,
-    counts.total > 0 ? `removes all their photos` : null,
+    counts.total > 0 ? `deletes their photos and names, keeping only the counts` : null,
   ].filter((part): part is string => Boolean(part));
   const sentence =
     parts.length === 0
@@ -169,7 +160,7 @@ function confirmation(plan: Exclude<ClearOutPlan, { kind: "done" }>, counts: Cle
           { label: "Still available", value: `${counts.available} → Donated` },
           { label: "Open claims", value: `${counts.claimed} → Picked up` },
           ...(counts.removed > 0 ? [{ label: "Removed", value: `${counts.removed} → Off the list` }] : []),
-          { label: "Photos", value: "All deleted" },
+          { label: "Photos and names", value: "All deleted" },
         ];
   return { date: plan.date, title, sentence, rows, button: counts.available > 0 ? `Clear out ${plural(counts.available, "item")}` : "Clear out" };
 }
@@ -195,12 +186,4 @@ function dateRow(row: ComingDate, today: string, file: ItemsFile): ComingDateRow
     changed: row.change !== null,
     move: moveRange(row, today, file),
   };
-}
-
-function DownloadIcon() {
-  return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-    </svg>
-  );
 }

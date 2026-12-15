@@ -92,21 +92,19 @@ export const itemSchema = z.looseObject({
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-/** A random ID for one run of the clear-out, which names its archive until the run finishes. */
-export const CLEAR_OUT_RUN = /^[0-9a-f]{16}$/;
-
-/** One past clear-out, as the *Clear out* tab lists it. */
+/**
+ * One past clear-out, as the *Clear out* tab lists it: all that's kept of
+ * its list is the counts (spec: *Retention*). Files from before that also
+ * carry the admin's name (`done_by_name`) and a `run`, which the next
+ * clear-out drops.
+ */
 export const clearOutSummarySchema = z.looseObject({
   /** The date it counted for, YYYY-MM-DD. */
   date: day,
   done_at: moment,
-  /** The admin phone's name at the time. */
-  done_by_name: z.string().max(60),
   donated: z.number().int().nonnegative(),
   picked_up: z.number().int().nonnegative(),
   removed: z.number().int().nonnegative(),
-  /** The run that did it: how a pending archive is known to be a finished clear-out's. */
-  run: z.string().regex(CLEAR_OUT_RUN).optional(),
 });
 
 /**
@@ -128,10 +126,12 @@ export const itemsFileSchema = z.looseObject({
   next_number: z.number().int().positive(),
   /**
    * The clear-out this list started after: the date it counted for (the date
-   * it was due on, after any move, YYYY-MM-DD), when it actually ran, and
-   * the run (see archives.ts).
+   * it was due on, after any move, YYYY-MM-DD), when it actually ran, and a
+   * random ID for the run. The ID makes each run's reset unlike any other, so
+   * of two servers clearing out in the same millisecond, the one that lost
+   * can't take the saved list for its own (see Docs.update).
    */
-  last_clear_out: z.looseObject({ date: day, done_at: moment, run: z.string().regex(CLEAR_OUT_RUN).optional() }).nullable(),
+  last_clear_out: z.looseObject({ date: day, done_at: moment, run: z.string().regex(/^[0-9a-f]{16}$/).optional() }).nullable(),
   /** Every clear-out so far, oldest first. Each one carries the list forward to the next. */
   clear_outs: z.array(clearOutSummarySchema).optional(),
   /** Items posted, claimed and donated so far (see totals.ts). Missing in files from before totals: they start from `clear_outs`. */
@@ -199,11 +199,12 @@ const encoder = new TextEncoder();
  * it. Like any Docs change it can run more than once, so it must only compute.
  *
  * The first write of each day also leaves `backups/items-<date>.json`, a copy
- * of the list as it was just before that write.
+ * of the list as it was just before that write. The clear-out's write leaves
+ * none (`backUp: false`): the list it replaces is one it has to forget.
  */
-export async function changeItems<R>(deps: Deps, change: (file: ItemsFile) => Change<ItemsFile, R>): Promise<R> {
+export async function changeItems<R>(deps: Deps, change: (file: ItemsFile) => Change<ItemsFile, R>, { backUp: wantBackup = true }: { backUp?: boolean } = {}): Promise<R> {
   const today = pacificDate(deps.now());
-  const backupDue = lastBackup.get(deps.store) !== today;
+  const backupDue = wantBackup && lastBackup.get(deps.store) !== today;
   let before: ItemsFile | null = null;
   let wrote = false;
   let expired: string[] = [];

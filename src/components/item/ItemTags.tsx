@@ -20,7 +20,7 @@ export interface TagValues {
   hasName: boolean;
 }
 
-const OFFLINE = "Couldn't reach the lost and found. Check the connection and try again.";
+const OFFLINE = "We couldn't reach the Lost & Found. Check your connection and try again.";
 const BAR_MS = 8_000;
 const UNKNOWN: SwatchValue = { background: "#C9CED8", light: false };
 

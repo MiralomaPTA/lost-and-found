@@ -36,7 +36,7 @@ export const settingsSchema = z.object({
   admin_code: z.string().nullable(),
   /** The admin code's version: a phone is an admin while its file holds this same value. */
   admin_code_changed_at: z.string().nullable(),
-  /** Finishes "Pick it up from the lost-and-found bin …". */
+  /** Finishes "Pick it up from the Lost & Found bin …". */
   bin_description: z.string().min(1).max(120),
   types: z.array(typeSchema),
   colors: z.array(colorSchema),

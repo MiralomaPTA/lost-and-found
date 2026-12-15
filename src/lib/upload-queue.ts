@@ -54,7 +54,7 @@ interface Pending {
   undoWhenDone: boolean;
 }
 
-const OFFLINE = "Couldn't reach the lost and found. Try again.";
+const OFFLINE = "We couldn't reach the Lost & Found. Please try again.";
 const sameTags = (a: QueueTags, b: QueueTags) => a.type === b.type && a.color === b.color && a.hasName === b.hasName;
 const serverTags = (tags: QueueTags) => ({ type: tags.type, color: tags.color, has_name: tags.hasName });
 
@@ -154,7 +154,7 @@ export class UploadQueue {
   private async undoByRef(entry: QueueEntry): Promise<void> {
     const answer = await this.deps.undoUpload(entry.clientRef).catch(() => ({ ok: false as const, message: OFFLINE }));
     if (answer.ok) this.drop(entry.key, { state: "undone", message: null });
-    else this.update(entry.key, { state: "failed", retryable: false, message: `Couldn't undo it. ${answer.message}` });
+    else this.update(entry.key, { state: "failed", retryable: false, message: `We couldn't undo it. ${answer.message}` });
   }
 
   private async pump(): Promise<void> {

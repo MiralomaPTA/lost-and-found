@@ -16,8 +16,8 @@ import { addEntry, BIN_DESCRIPTION_MAX, cleanBinDescription, editEntry, renameOn
  * colors lists. Each checks the admin code again and answers with a message.
  */
 
-const NOT_ADMIN = "This phone isn't an admin any more. The admin code may have changed: tap Enter a new code at the bottom of the page and type the new one.";
-const BUSY = "Lots of changes are happening at once. Try again.";
+const NOT_ADMIN = "This phone isn't an admin anymore. The admin code may have changed. Tap Enter a new code at the bottom of the page, then type the new one.";
+const BUSY = "Lots of people are making changes right now. Please try again.";
 
 export async function saveBinDescriptionAction(prev: FormState, formData: FormData): Promise<FormState> {
   const attempt = (prev.attempt ?? 0) + 1;
@@ -25,7 +25,7 @@ export async function saveBinDescriptionAction(prev: FormState, formData: FormDa
   const admin = await currentAdmin();
   if (!admin) return { error: NOT_ADMIN, attempt, values: { bin: typed } };
   const text = cleanBinDescription(typed);
-  if (!text) return { error: `Say where the bin is, in up to ${BIN_DESCRIPTION_MAX} letters, such as “by the main office”.`, attempt, values: { bin: typed } };
+  if (!text) return { error: `Tell families where the bin is, in ${BIN_DESCRIPTION_MAX} letters or fewer. For example, “by the main office”.`, attempt, values: { bin: typed } };
   const deps = await getDeps();
   try {
     const changed = await updateSettings(deps, (current) => (current.bin_description === text ? { result: false } : { value: { ...current, bin_description: text }, result: true }));
@@ -71,7 +71,7 @@ async function changeList(kind: unknown, action: string, apply: (settings: Setti
   } catch (error) {
     if (error instanceof ConflictError) return { ok: false, message: BUSY };
     console.error(`Couldn't save ${action}`, error);
-    return { ok: false, message: "Something went wrong. Reload the page and try again." };
+    return { ok: false, message: "Sorry, something went wrong. Reload the page and try again." };
   }
 }
 

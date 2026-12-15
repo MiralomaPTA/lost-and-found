@@ -27,11 +27,11 @@ import { currentAdmin } from "@/server/session";
 
 export type AdminResult = { ok: true; closedClaimName?: string } | { ok: false; message: string };
 
-const NOT_ADMIN = "This phone isn't an admin any more. The admin code may have changed: tap Enter a new code at the bottom of the page and type the new one.";
-const BUSY = "Lots of changes are happening at once. Try again.";
+const NOT_ADMIN = "This phone isn't an admin anymore. The admin code may have changed. Tap Enter a new code at the bottom of the page, then type the new one.";
+const BUSY = "Lots of people are making changes right now. Please try again.";
 const MESSAGES = {
   gone: "This item isn't on the list any more.",
-  changed: "This item has changed since, so that can't be done now. Reload to see where it stands.",
+  changed: "This item changed after you opened the page, so that won't work now. Reload to see the latest.",
   late: "It's too late to undo that now.",
 };
 

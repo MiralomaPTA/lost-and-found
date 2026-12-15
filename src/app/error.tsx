@@ -15,7 +15,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col gap-4 py-6">
       <h1 className="text-[26px] leading-tight font-extrabold">Something went wrong</h1>
-      <p className="text-base leading-relaxed text-body">That didn&apos;t work, probably for a moment only. Try again, or start over from the home page.</p>
+      <p className="text-base leading-relaxed text-body">Sorry, that didn&apos;t work. It&apos;s probably a quick hiccup. Try again, or head back home.</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn-primary" onClick={() => retry()}>
           Try again

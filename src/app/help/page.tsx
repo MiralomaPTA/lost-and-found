@@ -31,7 +31,7 @@ export default async function HelpPage() {
   const sections = visitor.isAdmin ? [...SECTIONS, ADMIN_SECTION] : SECTIONS;
   const file = visitor.canBrowse ? await getItemsFile() : null;
   const clearOut = file ? nextClearOutFor(visitor.settings, file, (await getDeps()).now()) : null;
-  const bin = visitor.canBrowse ? `the lost-and-found bin ${visitor.settings.bin_description}` : "the lost-and-found bin";
+  const bin = visitor.canBrowse ? `the Lost & Found bin ${visitor.settings.bin_description}` : "the Lost & Found bin";
   const email = <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>;
 
   return (
@@ -40,7 +40,7 @@ export default async function HelpPage() {
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[26px] leading-tight font-extrabold">How it works</h1>
           <p className="text-[15px] leading-relaxed text-muted">
-            Everything that lands in the bin gets photographed and posted here. If something is yours, tap it and pick it up.
+            Lost something at school? Look here first. Everything in the bin gets a photo. See something of yours? Claim it, then grab it from the bin.
           </p>
         </div>
         <nav aria-label="On this page">
@@ -64,34 +64,37 @@ export default async function HelpPage() {
           <p className="notice bg-brand-soft text-brand-dark">
             {/* One span: a notice lays out its children side by side. */}
             <span>
-              The school code is in the Dragon Digest and on the sign at the bin. <Link href="/">Enter it here</Link>.
+              You&apos;ll find the school code in the Dragon Digest and on the sign at the bin. <Link href="/">Enter it here</Link>.
             </span>
           </p>
         ) : (
-          <p className="notice bg-warn-soft text-warn">The lost and found isn&apos;t open yet. The Dragon Digest will say when it is.</p>
+          <p className="notice bg-warn-soft text-warn">The Lost & Found isn&apos;t open yet. Watch the Dragon Digest to hear when it is.</p>
         ))}
 
       <Section id="find" title="Find what's yours">
         <Bullets>
           <li>
-            Scroll the photos, newest first. Filter by type and color, by <strong>Has a name</strong> (a name is written on it) or by <strong>New this week</strong>.
+            Scroll through the photos. The newest are at the top. You can filter by type or color. <strong>Has a name</strong> shows things with a name written on them, and{" "}
+            <strong>New this week</strong> shows what just came in.
           </li>
           <li>
-            Tap <strong>This is mine</strong> on anything of yours. It goes into <strong>My items</strong> and off the grid for everyone else. Tapped the wrong one? Tap{" "}
+            Spot something of yours? Tap <strong>This is mine</strong>. It moves to <strong>My items</strong>, and nobody else can claim it. Tapped the wrong one? Tap{" "}
             <strong>Undo</strong>.
           </li>
-          <li>Then pick it up from {bin}. Nobody asks for proof, so only claim what&apos;s yours.</li>
+          <li>Then pick it up from {bin}. Nobody checks, so please take only what&apos;s yours.</li>
           <li>
-            Recognize a friend&apos;s things? Open the item and tap <strong>Send to a friend</strong> to send them the photo and a link to it.
+            See something that belongs to a friend? Open it and tap <strong>Send to a friend</strong>. They&apos;ll get the photo and a link.
           </li>
           <li>
-            Not in the bin when you looked? Tap <strong>It wasn&apos;t there</strong> in My items. It comes off the list, and the PTA puts it back if it turns up.
+            Went to the bin and it wasn&apos;t there? Tap <strong>It wasn&apos;t there</strong> in My items. We&apos;ll take it off the list. If it turns up, we&apos;ll put it
+            back.
           </li>
           <li>
-            Changed your mind? <strong>Unclaim</strong> in My items puts it back on the grid.
+            Changed your mind? Tap <strong>Unclaim</strong> in My items. It goes back on the grid.
           </li>
           <li>
-            Your first claim or add asks for a name, like &ldquo;Lee family, Rm 12&rdquo;. Only the PTA sees it. Change it in My items.
+            The first time you claim or add something, we&apos;ll ask for a name. &ldquo;Lee family, Rm 12&rdquo; is a good example. Only the PTA sees it. You can change
+            it in My items.
           </li>
         </Bullets>
       </Section>
@@ -99,26 +102,27 @@ export default async function HelpPage() {
       <Section id="add" title="Add something from the bin">
         <Bullets>
           <li>
-            Anyone can add something that&apos;s in the bin, and it shows on the grid right away. Tap <strong>Add</strong> at the bottom.
+            Anyone can add something from the bin. Tap <strong>Add</strong> at the bottom. It shows up on the grid right away.
           </li>
           <li>
-            <strong>Bulk add</strong> is for a pile of things: tap the shutter, then the item&apos;s type and color. Tapping the color saves it, and the type stays for the next
-            item. On the plain backdrop at the photo spot, the photo crops itself.
+            <strong>Bulk add</strong> is for a big pile. Snap a photo, then tap the type and the color. Tapping the color saves it. The type stays picked for the next one. On
+            the plain backdrop at the photo spot, photos crop themselves.
           </li>
           <li>
-            <strong>Add one from a photo</strong> is for something you already photographed: pick the photo, crop it, tap a type and a color, then{" "}
+            <strong>Add one from a photo</strong> is for a picture you already took. Pick the photo and crop it. Tap a type and a color. Then tap{" "}
             <strong>Add to the grid</strong>.
           </li>
           <li>
-            Turn name labels away from the camera, or crop them out, since anyone with the school code sees the photos. Turn on <strong>Has a name</strong> instead.
+            Please keep name labels out of the photo. Turn them away from the camera, or crop them out. Everyone with the school code can see the photos. Turn on{" "}
+            <strong>Has a name</strong> instead.
           </li>
-          <li>Phones, keys, wallets, glasses and medication go to the office, not here.</li>
+          <li>Phones, keys, wallets, glasses and medicine go to the office, not here.</li>
           <li>
-            Made a mistake? In bulk add, tap the item in the strip at the top and <strong>Undo</strong> it, until you leave bulk add. After adding one from a photo,{" "}
-            <strong>Undo</strong> lasts until you pick the next photo or leave the screen. After that, email {email} to have it removed.
+            Made a mistake? In bulk add, tap the item in the strip at the top, then tap <strong>Undo</strong>. That works until you leave bulk add. After adding one from a
+            photo, <strong>Undo</strong> works until you pick another photo or leave. After that, email {email} and we&apos;ll take it down.
           </li>
           <li>
-            Wrong type or color on anything? Open it and tap <strong>Fix tags</strong>. Anyone can, and the change shows right away.
+            Wrong type or color? Open the item and tap <strong>Fix tags</strong>. Anyone can do it, and the change shows right away.
           </li>
         </Bullets>
       </Section>
@@ -126,38 +130,39 @@ export default async function HelpPage() {
       <Section id="clear-outs" title="Clear-outs">
         <Bullets>
           <li>
-            On the second Friday of each month, volunteers donate everything still in the bin.
-            {clearOut && (clearOut.overdue ? ` The ${dayLabel(clearOut.date)} one hasn't happened yet, so it could be any day now.` : ` The next one is ${dayLabel(clearOut.date)}.`)}
+            On the second Friday of each month, volunteers donate what&apos;s left in the bin.
+            {clearOut && (clearOut.overdue ? ` The ${dayLabel(clearOut.date)} one is running late. It could happen any day now.` : ` The next one is ${dayLabel(clearOut.date)}.`)}
           </li>
-          <li>The week before, the grid says so. Pick up what you claimed by then: the whole bin is emptied, claimed things included.</li>
-          <li>
-            Afterward the list starts fresh, and every photo from before is deleted. What you claimed shows as <strong>Picked up</strong> in My items.
-          </li>
+          <li>The grid gives you a heads-up the week before. Pick up your claimed things by then. Everything in the bin goes, even claimed things.</li>
+          <li>After a clear-out, the list starts fresh. So does My items.</li>
         </Bullets>
       </Section>
 
       <Section id="phone" title="The school code and this phone">
         <Bullets>
-          <li>The school code is in the Dragon Digest and on the sign at the bin. Enter it once, and this phone remembers it. There&apos;s no account or sign-in.</li>
+          <li>You&apos;ll find the school code in the Dragon Digest and on the sign at the bin. Enter it once, and this phone remembers it. You don&apos;t need an account.</li>
           <li>
-            <strong>My items</strong> lives on this phone. Another phone or browser, or clearing this browser&apos;s data, starts an empty list, but earlier claims still
-            stand.
+            <strong>My items</strong> lives on this phone. On another phone or browser, it starts out empty. Clearing this browser&apos;s data empties it too. Your claims
+            still count, though.
           </li>
-          <li>When the PTA changes the code, this phone asks for the new one once, and keeps its My items.</li>
+          <li>If the PTA changes the code, this phone will ask for the new one. Your My items stays put.</li>
         </Bullets>
       </Section>
 
-      <Section id="privacy" title="Privacy: what the app keeps">
+      <Section id="privacy" title="Privacy: what we keep">
         <Bullets>
           <li>
-            The name you give, a random ID for this phone (kept in a cookie), when it was last used, the photos, and who added, retagged
-            and claimed what. No email addresses, and the app sends no email.
+            We keep the name you give us and a random ID for this phone. The ID lives in a cookie. We also keep the photos, when this phone last used the app, and who
+            added, claimed or fixed the tags on each item.
           </li>
-          <li>Anyone with the school code sees the photos and their tags, including any name a photo shows. Only the PTA sees the names people give the app.</li>
+          <li>We never ask for your email, and the app never sends any.</li>
           <li>
-            Each clear-out deletes the photos of everything that left the list, and the files of phones not used in a year. Records of past clear-outs keep the names people
-            gave, and only the PTA can see them.
+            Anyone with the school code can see the photos and their tags. That includes any name you can read in a photo. Only the PTA sees the names you give us.
           </li>
+          <li>
+            Each clear-out deletes the old list: the photos, the names, and who added or claimed what. All we keep is the counts, like how many things were donated.
+          </li>
+          <li>If a phone hasn&apos;t opened the app in a year, the next clear-out forgets it, name and all.</li>
         </Bullets>
       </Section>
 
@@ -165,7 +170,7 @@ export default async function HelpPage() {
         <h2 id="h-questions" className="text-[17px] font-extrabold">
           Questions or concerns?
         </h2>
-        <p className="text-[15px] leading-relaxed text-body">Email {email}. The PTA reads it.</p>
+        <p className="text-[15px] leading-relaxed text-body">Email {email}.</p>
       </section>
 
       {/* Only on admin phones: families never see admins mentioned. */}
@@ -188,59 +193,63 @@ function AdminHelp() {
 
       <Part title="Admin phones">
         <p>
-          This phone is an admin. To make another phone one, give its owner the admin code from Settings. They tap{" "}
-          <Link href="/code">Enter a new code</Link> at the bottom of any page and type it in the code box, which takes either code. The app never mentions admins
-          to families, and the code box doesn&apos;t say it takes a second code.
+          This phone is an admin. Want to add another admin? Give them the admin code from Settings. They tap <Link href="/code">Enter a new code</Link> at the bottom of
+          any page, then type it in the code box. The box takes either code. Families never see admins mentioned, and the box doesn&apos;t say it takes a second code.
         </p>
         <p>
-          A phone stays an admin until someone changes the admin code. <strong>Leave admin</strong> on Settings makes it an ordinary phone again.
+          A phone stays an admin until the admin code changes. To step down, tap <strong>Leave admin</strong> on Settings.
         </p>
       </Part>
 
       <Part title="Items" href="/admin/items">
         <p>
-          Everything since the last clear-out, by status, with its number and who added it. Tap one to fix its tags, <strong>Replace photo</strong> or <strong>Remove</strong> it
-          with a reason. A removed item can be restored until the next clear-out.
+          Everything since the last clear-out, sorted by status. Each item shows its number and who added it. Tap one to fix its tags, <strong>Replace photo</strong> or{" "}
+          <strong>Remove</strong> it. Removing asks for a reason. You can restore a removed item until the next clear-out.
         </p>
       </Part>
 
       <Part title="Claims" href="/admin/claims">
         <p>
-          <strong>Reported missing</strong>, at the top, lists what families marked It wasn&apos;t there. If one turns up in the bin, <strong>Restore</strong> it. Below are recent
-          claims, with the family&apos;s name and a phone code that tells two phones with the same name apart. <strong>Undo claim</strong> puts an item back on the grid, with an
-          optional note the family sees.
+          <strong>Reported missing</strong> sits at the top. It lists what families marked It wasn&apos;t there. If one turns up in the bin, tap <strong>Restore</strong>.
         </p>
         <p>
-          Removing an item, replacing a photo and undoing a claim each offer <strong>Undo</strong> for a few seconds.
+          Below that are recent claims. Each shows the family&apos;s name and a phone code. The code tells apart two phones with the same name.{" "}
+          <strong>Undo claim</strong> puts an item back on the grid. You can add a note for the family.
+        </p>
+        <p>
+          Removing an item, replacing a photo or undoing a claim? You get a few seconds to tap <strong>Undo</strong>.
         </p>
       </Part>
 
       <Part title="Clear out" href="/admin/clear-out">
         <p>
-          On the second Friday, volunteers bag up everything in the bin and donate it. Then an admin taps <strong>Clear out</strong>. What&apos;s still on the list is marked
-          donated, open claims close as picked up, every photo is deleted, and a new list starts. There&apos;s no undo, so tap it only once the bin is empty.
+          On the second Friday, volunteers bag up the whole bin and donate it. Then an admin taps <strong>Clear out</strong>. Items still on the list count as donated. Open
+          claims count as picked up. A new list starts.
         </p>
         <p>
-          Nothing happens on its own. Until someone taps it, families see &ldquo;Any day now&rdquo; and admins see a warning. <strong>Move</strong> or <strong>Skip</strong> a date
-          when school is closed that Friday, and <strong>Put back</strong> undoes either. Each past clear-out has a CSV of what it closed.
+          The app keeps only the counts. The photos, the names and the old list are all deleted. There&apos;s no undo, so wait until the bin is empty.
+        </p>
+        <p>
+          Nothing happens on its own. Until someone taps it, families see &ldquo;Any day now&rdquo; and admins see a warning. School closed that Friday?{" "}
+          <strong>Move</strong> or <strong>Skip</strong> the date. <strong>Put back</strong> undoes either one.
         </p>
       </Part>
 
       <Part title="Settings" href="/admin/settings">
         <ul className="flex list-disc flex-col gap-1.5 pl-5">
           <li>
-            <strong>School code.</strong> Change it at the start of the year, or if it spreads beyond the school, then update the sign at the bin. Every family phone asks for
-            the new one.
+            <strong>School code.</strong> Change it at the start of each school year, or sooner if it gets out beyond the school. Then update the sign at the bin. Every family
+            phone will ask for the new one.
           </li>
           <li>
-            <strong>Admin code.</strong> Shown so you can pass it on. To take access away, change it and give the new one to the admins who should keep it. Every other admin
-            phone becomes an ordinary phone within a few seconds.
+            <strong>Admin code.</strong> It&apos;s shown so you can pass it on. To take away someone&apos;s access, change it. Then give the new code to the admins who should
+            keep it. Every other admin phone goes back to normal within seconds.
           </li>
           <li>
-            <strong>Types and colors.</strong> Renaming one renames it on the items too. Hiding one stops it being offered, and items that have it keep it.
+            <strong>Types and colors.</strong> Rename one, and the items change with it. Hide one, and it stops showing up as a choice. Items that already have it keep it.
           </li>
           <li>
-            <strong>Current list (CSV)</strong> opens in a spreadsheet, with who added and claimed each item.
+            <strong>Current list (CSV)</strong> opens in a spreadsheet. It shows who added and claimed each item.
           </li>
         </ul>
       </Part>

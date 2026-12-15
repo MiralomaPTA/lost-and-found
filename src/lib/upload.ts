@@ -14,7 +14,7 @@ export interface ItemUpload {
 
 export type UploadResult = { ok: true; id: string } | { ok: false; message: string; retry: boolean };
 
-const OFFLINE = "Couldn't reach the lost and found. Check the connection and retry.";
+const OFFLINE = "We couldn't reach the Lost & Found. Check your connection and try again.";
 
 export function uploadItem(upload: ItemUpload, onProgress: (fraction: number) => void): Promise<UploadResult> {
   const form = new FormData();

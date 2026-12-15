@@ -14,7 +14,7 @@ const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Lost & Found · Miraloma PTA",
-  description: "Look through Miraloma's lost-and-found bin from home, and claim what's yours.",
+  description: "Look through Miraloma's Lost & Found bin from home, and claim what's yours.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };

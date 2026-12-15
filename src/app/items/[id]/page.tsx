@@ -10,12 +10,11 @@ import { ItemTags } from "@/components/item/ItemTags";
 import { PhotoPane } from "@/components/item/PhotoPane";
 import { SendToFriend } from "@/components/item/SendToFriend";
 import { gridSearch, parseGridQuery } from "@/lib/grid-query";
-import { findArchivedItem } from "@/server/archives";
 import { config } from "@/server/config";
 import { getDeps } from "@/server/deps";
 import { ITEM_ID } from "@/server/items";
 import { getItemsFile, getVisitor } from "@/server/session";
-import { archivedItemView, itemLabel, itemPageView, openClaimItemIds, swatchFor, tagChoices } from "@/server/views";
+import { itemLabel, itemPageView, offListView, openClaimItemIds, swatchFor, tagChoices } from "@/server/views";
 
 /**
  * "Navy jacket · Lost & Found". A title per item lets screen readers announce
@@ -47,9 +46,7 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/ite
   if (item) {
     view = itemPageView(item, file, settings, visitor.phoneId, query, deps.now());
   } else {
-    const archived = await findArchivedItem(deps, file, id);
-    if (!archived) notFound();
-    view = archivedItemView(archived.item, settings);
+    view = offListView(file, id) ?? notFound();
   }
 
   const contact = (
@@ -78,15 +75,15 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/ite
           <PhotoPane src={view.photo} alt={view.card.label} prev={view.position?.prev ?? null} next={view.position?.next ?? null} />
         ) : (
           <div className="flex aspect-square w-full items-center justify-center bg-tile text-sm font-semibold text-muted sm:mx-auto sm:max-w-[560px] sm:rounded-2xl">
-            {view.kind === "archived" ? "Photo removed at the clear-out" : "No photo"}
+            {view.kind === "cleared" ? "Photo deleted at the clear-out" : "No photo"}
           </div>
         )}
       </div>
 
       <div className="mx-auto flex w-full max-w-[560px] flex-col gap-[18px] pt-5">
-        {view.kind === "removed" ? (
+        {view.kind !== "on-list" ? (
           <Notice>
-            This item isn&apos;t on the list any more.
+            {view.kind === "cleared" ? "This item went out at a clear-out." : "This item isn't on the list any more."}
             <Sub>
               If you have a question about it, {contact}. <Link href={gridHref}>See everything in the bin</Link>
             </Sub>
@@ -95,17 +92,13 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/ite
           <>
             <ItemTags
               key={id}
-              itemId={view.kind === "on-list" ? view.card.id : null}
-              initial={
-                view.kind === "on-list"
-                  ? { type: view.card.type, color: view.card.color, hasName: view.card.hasName }
-                  : { type: view.type, color: view.color, hasName: view.hasName }
-              }
-              {...tagChoices(settings, view.kind === "on-list" ? view.card : view)}
+              itemId={view.card.id}
+              initial={{ type: view.card.type, color: view.card.color, hasName: view.card.hasName }}
+              {...tagChoices(settings, view.card)}
               palette={Object.fromEntries(settings.colors.map((c) => [c.name, swatchFor(settings, c.name)]))}
             />
             <dl className="grid grid-cols-2 gap-3">
-              {view.kind === "on-list" && <Fact label="In the bin" value={view.card.age} />}
+              <Fact label="In the bin" value={view.card.age} />
               <Fact label="Added" value={view.added} />
             </dl>
           </>
@@ -148,19 +141,6 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/ite
               </p>
             </div>
           </ClaimsProvider>
-        )}
-
-        {view.kind === "archived" && (
-          <Notice>
-            {view.donatedOn ? (
-              `This item was donated on ${view.donatedOn}.`
-            ) : (
-              <>
-                This item has been claimed
-                <Sub>If it&apos;s yours, {contact}.</Sub>
-              </>
-            )}
-          </Notice>
         )}
       </div>
     </div>
