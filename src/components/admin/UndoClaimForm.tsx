@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { reopenClaimAction, undoClaimAction } from "@/app/actions/admin";
 import { useUndo } from "@/components/admin/UndoProvider";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 
 /**
  * *Undo claim*, with an optional note the family sees in My items (spec
@@ -45,9 +46,11 @@ export function UndoClaimForm({ itemId, claimId, label }: { itemId: string; clai
           setProblem(result.message);
           return;
         }
+        readFreshAfterChange();
         setOpen(false);
         offer(`${itemId}: claim undone. It's back on the grid.`, async () => {
           const back = await reopenClaimAction(itemId, claimId);
+          if (back.ok) readFreshAfterChange();
           refresh();
           return back.ok ? null : back.message;
         });

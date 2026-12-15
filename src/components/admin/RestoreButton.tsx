@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { restoreItemAction } from "@/app/actions/admin";
 import { useUndo } from "@/components/admin/UndoProvider";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 
 /** *Restore*: a removed item goes back on the grid (spec section 6). */
 export function RestoreButton({ itemId, label, className = "" }: { itemId: string; label: string; className?: string }) {
@@ -28,6 +29,7 @@ export function RestoreButton({ itemId, label, className = "" }: { itemId: strin
             setProblem(result.message);
             return;
           }
+          readFreshAfterChange();
           notify(`${itemId} is back on the grid.`);
           // This button goes once the page refreshes: keep keyboard focus on the page.
           document.querySelector<HTMLElement>("main h1")?.focus();

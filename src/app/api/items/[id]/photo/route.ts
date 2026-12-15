@@ -7,7 +7,7 @@ import { ConflictError } from "@/server/docs";
 import { answer, bytesOf, formOf, fromThisSite, readBody } from "@/server/http";
 import { changeItems, ITEM_ID, loadItems } from "@/server/items";
 import { isPhotoName, newPhotoNames, photoKey } from "@/server/photos";
-import { currentAdmin } from "@/server/session";
+import { currentAdmin, readYourWrites } from "@/server/session";
 
 /**
  * POST /api/items/<id>/photo: an admin's *Replace photo* (spec section 6),
@@ -58,6 +58,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/ite
     }
     await Promise.all(outcome.unused.filter(isPhotoName).map((name) => deps.store.delete(photoKey(name)).catch(() => undefined)));
     await logActivity(deps, { actor: admin.phoneId, as_admin: true, action: "photo_replaced", item_id: id });
+    await readYourWrites();
     return answer(200, { ok: true, photo: names.photo });
   } catch (error) {
     if (error instanceof ConflictError) {

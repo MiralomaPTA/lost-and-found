@@ -9,6 +9,7 @@ import { SHEET, useModal } from "@/components/admin/Sheet";
 import { useUndo } from "@/components/admin/UndoProvider";
 import { boxRect, initialBox, type Box } from "@/lib/image/crop-box";
 import { decodeImage, trimRegion, UnreadablePhotoError, uploadImages } from "@/lib/image/browser";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 import { uploadReplacementPhoto } from "@/lib/upload";
 
 /** The reasons an admin can give, as the spec words them. */
@@ -82,6 +83,7 @@ export function AdminItemActions({ itemId, label, status }: { itemId: string; la
           setRemoving(false);
           offer(`${itemId} removed: ${reason}${closedClaimName ? `. ${closedClaimName}'s claim on it is closed` : ""}.`, async () => {
             const back = await undoRemovalAction(itemId);
+            if (back.ok) readFreshAfterChange();
             refresh();
             return back.ok ? null : back.message;
           });
@@ -102,6 +104,7 @@ export function AdminItemActions({ itemId, label, status }: { itemId: string; la
             `${itemId}: photo replaced.`,
             async () => {
               const back = await undoPhotoReplaceAction(itemId, photo);
+              if (back.ok) readFreshAfterChange();
               refresh();
               return back.ok ? null : back.message;
             },
@@ -152,8 +155,10 @@ function RemoveSheet({
             setProblem(null);
             const result = await removeItemAction(itemId, reason).catch(() => ({ ok: false as const, message: OFFLINE }));
             setBusy(false);
-            if (result.ok) onRemoved(reason, result.closedClaimName);
-            else setProblem(result.message);
+            if (result.ok) {
+              readFreshAfterChange();
+              onRemoved(reason, result.closedClaimName);
+            } else setProblem(result.message);
           }}
         >
           <div className="flex flex-col gap-1">

@@ -33,7 +33,7 @@ vi.mock("@/server/deps", () => ({ getDeps: async () => (h.deps.current as { deps
 import { changeAdminCodeAction, changeSchoolCodeAction, enterCodeAction, leaveAdminAction, saveNameAction } from "@/app/actions/codes";
 import { resetTotalAction } from "@/app/actions/settings";
 import type { FormState } from "@/lib/form-state";
-import { CODE_COOKIE, PHONE_COOKIE, TRIES_COOKIE } from "@/server/cookies";
+import { CODE_COOKIE, FRESH_COOKIE, PHONE_COOKIE, TRIES_COOKIE } from "@/server/cookies";
 import { addItem, changeItems, loadItems } from "@/server/items";
 import { getDevice, newPhoneId, setDeviceName } from "@/server/phones";
 import { MAX_WRONG_PER_ADDRESS, resetWrongCodeCounts } from "@/server/rate-limit";
@@ -247,7 +247,10 @@ describe("resetting a total", () => {
 
     await becomeAdminViaForm();
     expect((await submit(resetTotalAction, { total: "everything" })).error).toMatch(/Reload/);
+    expect(h.jar.has(FRESH_COOKIE)).toBe(false);
     expect((await submit(resetTotalAction, { total: "posted" })).saved).toBe("Items posted: back to 0 (it was 3).");
+    // The admin's next pages read the list fresh, so the footer shows the new total.
+    expect(h.jar.get(FRESH_COOKIE)).toBe("1");
     expect(totalsOf(await loadItems(t.deps, { fresh: true }))).toEqual({ posted: 0, claimed: 0, donated: 0 });
   });
 });

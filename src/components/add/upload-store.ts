@@ -14,13 +14,13 @@ import { UploadQueue, type QueueEntry } from "@/lib/upload-queue";
  */
 
 let queue: UploadQueue | null = null;
+const NONE: readonly QueueEntry[] = [];
 
 /** Adds already have the next pages read fresh (see /api/items); tag changes and undos ask for it here. */
 function afterChange<T extends { ok: boolean }>(result: T): T {
   if (result.ok) readFreshAfterChange();
   return result;
 }
-const NONE: readonly QueueEntry[] = [];
 
 export function uploadQueue(): UploadQueue {
   if (queue) return queue;

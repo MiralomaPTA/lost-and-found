@@ -34,7 +34,7 @@ import { POST as replacePhotoRoute } from "@/app/api/items/[id]/photo/route";
 import { forgetPreviousPhoto, removeItem, reopenClaim, replacePhoto, restoreItem, undoClaimAsAdmin, undoPhotoReplace, undoRemoval } from "@/server/admin-items";
 import { UndoOffers } from "@/lib/undo-offers";
 import { adminCard, adminItems, phoneNames, recentClaims, reportedMissing, statusCounts } from "@/server/admin-views";
-import { CODE_COOKIE, PHONE_COOKIE } from "@/server/cookies";
+import { CODE_COOKIE, FRESH_COOKIE, PHONE_COOKIE } from "@/server/cookies";
 import { addItem, changeItems, claimItem, emptyItemsFile, ITEMS_KEY, loadItems, markNotThere, PHOTO_UNDO_MS, sweepReplacedPhotos, type ItemsFile } from "@/server/items";
 import { memoryObjectStore } from "@/server/storage/memory";
 import { phoneCode } from "@/server/phone-code";
@@ -272,6 +272,8 @@ describe("admin actions and the photo route", () => {
     const original = (await loadItems(t.deps, { fresh: true })).items[0].photo;
     const response = await postPhoto("L-0001");
     expect(response.status).toBe(200);
+    // The admin's next pages read the list fresh, so the grid shows the new photo.
+    expect(h.jar.get(FRESH_COOKIE)).toBe("1");
     const { photo } = await response.json();
     expect((await loadItems(t.deps, { fresh: true })).items[0]).toMatchObject({ photo, previous_photo: { photo: original } });
     // Undo: the old photo is back and the new one's files are gone.
