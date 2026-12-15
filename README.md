@@ -37,7 +37,7 @@ Copy `.env.example` to `.env.local`.
 | --- | --- |
 | `APP_URL` | Public base URL, e.g. `https://lost.example.org` |
 | `STORAGE` | `local` (default) or `r2` |
-| `CONTACT_EMAIL` | The address shown for questions and concerns, e.g. `lostandfound@example.org` |
+| `CONTACT_EMAIL` | The address shown for questions and concerns. Required in production, where a build without it fails. Development defaults to `lostandfound@example.org` |
 | `INITIAL_ADMIN_CODE` | The first admin code: at least three words of three or more letters, 15+ characters (three random words work well). Copied into `settings.json` when it has no admin code, so it can be set after the first deploy. After that, admins change it on Settings and this is ignored. Development with local storage defaults to `local admin code` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | The Cloudflare account and the bucket-only API token |
 | `R2_BUCKET` | Defaults to `miraloma-pta-lost-and-found` |

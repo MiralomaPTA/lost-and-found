@@ -33,8 +33,12 @@ export const config = {
   appUrl: (env.APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   /** "local" writes to ./.data; "r2" uses the Cloudflare R2 bucket. */
   storage,
-  /** Shown to people who need a person: "Questions? Email …". */
-  contactEmail: env.CONTACT_EMAIL ?? "lostandfound@miralomasf.com",
+  /**
+   * Shown to people who need a person: "Questions? Email …". The repo is
+   * public, so the real address lives only in the host's settings: a
+   * production build without it fails instead of showing a made-up address.
+   */
+  contactEmail: isProduction ? required("CONTACT_EMAIL") : env.CONTACT_EMAIL || "lostandfound@example.org",
   localDataDir: env.LOCAL_DATA_DIR ?? ".data",
   /** How long a read of a JSON file is reused. This server's own writes refresh it at once. */
   docCacheMs: 3000,
