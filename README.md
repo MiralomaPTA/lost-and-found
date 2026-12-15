@@ -60,7 +60,7 @@ One-time steps, mostly in other people's dashboards. The spec's *Rollout plan* h
    - Add the site's domain, then add the CNAME record Vercel shows wherever the PTA's DNS is managed.
    - **Done Nov 21, 2026: the site is live.**
 5. **Codes.** Pick the first school code (a short word for the Dragon Digest and the sign at the bin) and the first admin code (three random words, for admins only; the app refuses anything shorter than three words of three or more letters). The admin code goes in `INITIAL_ADMIN_CODE`. Then open the site, type the admin code in the code box, and set the school code on Settings; until then only admins can get in. **Done Nov 21, 2026.**
-6. **Photo spot.** Set up a spot by the bin with good light and a plain lime-green poster board as the backdrop (spec open question 11).
+6. **Photo spot.** Set up a spot by the bin with good light and a plain lime-green poster board as the backdrop (spec open question 11). **Done by Dec 15, 2026.**
 
 ## Before the pilot
 
