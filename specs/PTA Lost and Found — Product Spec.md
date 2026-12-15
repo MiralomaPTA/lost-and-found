@@ -214,7 +214,7 @@ The admin section has four tabs: *Items*, *Claims*, *Clear out* (section 7) and 
   - Leaves claimed items *Claimed*: the app assumes the family picked them up, so they never count as donated. Their open claims close as *Picked up*.
   - Deletes from the bucket the photos and thumbnails of every item that is no longer available, removed items included, and any replaced photo still kept for *Undo*. It also deletes any photo file the list doesn't point at that is more than an hour old (a deletion that failed earlier); a newer one may belong to an add still on its way. A photo it can't delete is tried again after later admin pages open (at most every ten minutes per server, and every time on the *Clear out* tab), so nothing from before the clear-out keeps a photo for long.
   - Keeps only the counts: a line in `items.json` with its date and how many items were donated, picked up and removed, and the running totals (section 9). It saves the empty list without the day's usual backup, since that would copy the list it's clearing.
-  - Then forgets the old list: it deletes the backups of `items.json` dated up to the day it ran, and the activity entries from before it about items, claims or a phone's name (the log never records the name itself). Entries about codes, settings, dates and totals stay. Whatever it can't delete is tried again each time the *Clear out* tab opens.
+  - Then forgets the old list: it deletes the backups of `items.json` from before it, and the activity entries from before it about items, claims or a phone's name (the log never records the name itself). Entries about codes, settings, dates and totals stay. It also deletes the files of phones not used in a year. Each step goes ahead even if another fails. Admin pages run it again after they open (at most every ten minutes per server, and every time on the *Clear out* tab) until a run ten minutes or more after the clear-out finds nothing left, so a backup or log entry saved a moment after the reset goes too. `items.json` then records that the clear-out has been forgotten, and the runs stop until the next one.
 
   The list then starts empty, with a fresh `items.json`. Item numbers carry on from where they were.
 - There is no undo. The confirmation is the safeguard: it says "Only do this after the bin has been emptied", and a clear-out is never started by the app.
@@ -278,7 +278,7 @@ The bucket, "miraloma-pta-lost-and-found":
 
 | Object | Holds | Written when |
 | --- | --- | --- |
-| `items.json` | Every item since the last clear-out, with its claims, plus the next item number, which clear-out the list started after, and one line per past clear-out (its date and counts), and the running totals (section 9). About 100 KB at peak | Any add, tag change, photo replacement, claim, unclaim, undo, removal or restore, with a safe write (below) |
+| `items.json` | Every item since the last clear-out, with its claims, plus the next item number, which clear-out the list started after, and one line per past clear-out (its date and counts), whether the last one's old list has been forgotten yet, and the running totals (section 9). About 100 KB at peak | Any add, tag change, photo replacement, claim, unclaim, undo, removal or restore, with a safe write (below) |
 | `devices/<id>.json` | One phone | The phone changes its name or enters the admin code, or once a day for `last_seen_at` |
 | `settings.json` | The school code, the admin code and other settings, the types and colors lists, and clear-out dates an admin moved or skipped | An admin changes something |
 | `activity/<date>/<time>-<id>.json` | One action | Every action, as a new file that is never rewritten; ones about items, claims and names are deleted by the next clear-out |
@@ -341,7 +341,8 @@ The bucket, "miraloma-pta-lost-and-found":
   - Anyone with the code can post a photo, and it shows right away. Admins remove anything that shouldn't be there, and the activity log shows which phone added it.
   - Some apps keep a shared photo but drop the text that goes with it (WhatsApp and Instagram on iPhone, for example), so a friend can get the photo of an item without the line saying where it is.
 - **Where:** the R2 bucket, in a Cloudflare account owned by lostandfound@miralomasf.com. Admins see the data through the admin section and its CSV downloads.
-- **Retention:** each clear-out keeps only the counts of what was on the list. It deletes the photos, the items and their claims (with the names given), the backups from before it, and the activity entries about items, claims and names. A clear-out also deletes the file of any phone not used in a year, which is where its name is kept. A phone stays an admin until the admin code changes.
+- **Retention:** each clear-out keeps only the counts of what was on the list. It deletes the photos, the items and their claims (with the names given), the backups from before it, and the activity entries about items, claims and names. A clear-out also deletes the file of any phone not used in a year, which is where its name is kept. Admins' names on moved or skipped clear-out dates stay in `settings.json`. A phone stays an admin until the admin code changes.
+- **No undo for a clear-out, even by hand:** its own write leaves no backup and the earlier backups are deleted, so a clear-out run by mistake can't be restored from the bucket.
 
 ## Rollout plan
 

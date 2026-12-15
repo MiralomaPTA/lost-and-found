@@ -16,7 +16,7 @@ import { ConflictError } from "@/server/docs";
 import { changeItems, loadItems, openClaim, photosInUse, type ClearOutSummary, type Item, type ItemsFile } from "@/server/items";
 import { isPhotoName, photoKey } from "@/server/photos";
 import { forEachLimited } from "@/server/pool";
-import { forgetBeforeClearOut } from "@/server/retention";
+import { countsOnly, forgetBeforeClearOut } from "@/server/retention";
 import type { Settings } from "@/server/settings";
 import { foldTotals } from "@/server/totals";
 
@@ -201,14 +201,6 @@ export interface ClosedList {
   summary: ClearOutSummary;
 }
 
-/** What a past clear-out's summary keeps: no names, whatever an older version wrote. */
-function countsOnly(summary: ClearOutSummary): ClearOutSummary {
-  const kept: Record<string, unknown> = { ...summary };
-  delete kept.done_by_name;
-  delete kept.run;
-  return kept as ClearOutSummary;
-}
-
 /**
  * The clear-out itself, worked out without saving anything: every available
  * item becomes donated, every open claim closes as picked up (its item stays
@@ -239,7 +231,7 @@ export function closeList(file: ItemsFile, input: { date: string; run: string },
     }
     return item;
   });
-  const summary: ClearOutSummary = { date: input.date, done_at: at, donated, picked_up: pickedUp, removed };
+  const summary: ClearOutSummary = { date: input.date, done_at: at, done_by_name: "", donated, picked_up: pickedUp, removed };
   const next: ItemsFile = {
     ...file,
     version: 1,
@@ -347,18 +339,21 @@ const lastTidy = new WeakMap<object, number>();
 
 /**
  * Tidies up after clear-outs and *Undo*s; admin pages run it after they
- * render, at most every ten minutes per server:
+ * render, at most every ten minutes per server (the *Clear out* tab every
+ * time):
+ * - until the last clear-out's old list is forgotten for good, whatever is
+ *   left of it is deleted (see retention.ts): a run that stopped partway, or
+ *   a backup or log entry that landed just after the reset;
  * - photo files the list doesn't point at, over an hour old, are deleted:
- *   ones a clear-out's deletions missed, or an *Undo*'s;
- * - on the *Clear out* tab (`force`), which runs it every time, whatever
- *   the last clear-out left of the list before it is deleted again (see
- *   retention.ts), in case that run stopped partway.
+ *   ones a clear-out's deletions missed, or an *Undo*'s.
  */
 export async function tidyBucket(deps: Deps, { force = false }: { force?: boolean } = {}): Promise<void> {
   const now = deps.now().getTime();
   if (!force && now - (lastTidy.get(deps.store) ?? -Infinity) < TIDY_EVERY_MS) return;
   lastTidy.set(deps.store, now);
-  if (force) await forgetBeforeClearOut(deps, await loadItems(deps, { fresh: true }));
+  await loadItems(deps, { fresh: true })
+    .then((file) => forgetBeforeClearOut(deps, file))
+    .catch((error) => console.error("Couldn't forget the old list", error));
   await sweepOrphanPhotos(deps);
 }
 

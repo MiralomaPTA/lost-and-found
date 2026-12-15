@@ -80,4 +80,4 @@ The admin section covers everything day to day. For anything it can't fix, the b
 - `backups/items-<date>.json`: `items.json` as it was before each day's first change, until the next clear-out deletes it. To undo a bad write, copy the right backup over `items.json` in the Cloudflare dashboard (R2, then the bucket).
 - `activity/<date>/`: one file per action, with the ID of the phone that did it. `devices/<id>.json` has that phone's name. A clear-out deletes the entries from before it about items, claims and names.
 
-A clear-out keeps only its counts, in `items.json`: there is no record of what was on the list before it.
+A clear-out keeps only its counts, in `items.json`: there is no record of what was on the list before it. Nor can a backup undo one: its own write leaves none, and it deletes the earlier ones.

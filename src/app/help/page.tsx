@@ -160,7 +160,8 @@ export default async function HelpPage() {
             Anyone with the school code can see the photos and their tags. That includes any name you can read in a photo. Only the PTA sees the names you give us.
           </li>
           <li>
-            Each clear-out deletes the old list: the photos, the names, and who added or claimed what. All we keep is the counts, like how many things were donated.
+            Each clear-out deletes the old list. That means its photos, the names on it, and who added or claimed what. All we keep is the counts, like how many things
+            were donated.
           </li>
           <li>If a phone hasn&apos;t opened the app in a year, the next clear-out forgets it, name and all.</li>
         </Bullets>

@@ -8,7 +8,6 @@ import { moveClearOut, putBackClearOut, runClearOut, skipClearOut, type DateChan
 import { getDeps } from "@/server/deps";
 import { ConflictError } from "@/server/docs";
 import { loadItems, type ItemsFile } from "@/server/items";
-import { forgetOldPhones } from "@/server/phones";
 import { forgetBeforeClearOut } from "@/server/retention";
 import { currentAdmin, readYourWrites } from "@/server/session";
 import { loadSettings, updateSettings, type Settings } from "@/server/settings";
@@ -55,13 +54,12 @@ export async function clearOutAction(expectedDate: unknown): Promise<ClearOutAns
       refresh();
       return { ok: false, message: messages[result.reason] };
     }
-    // The old list's names go after the answer: the Clear out tab tries again each time it opens.
-    after(async () => {
-      await loadItems(deps, { fresh: true })
+    // The old list's names, and phones not used in a year, go after the answer. Admin pages finish the job (see tidyBucket).
+    after(() =>
+      loadItems(deps, { fresh: true })
         .then((file) => forgetBeforeClearOut(deps, file))
-        .catch((error) => console.error("Couldn't forget the old list", error));
-      await forgetOldPhones(deps).catch((error) => console.error("Couldn't forget old phones", error));
-    });
+        .catch((error) => console.error("Couldn't forget the old list", error)),
+    );
     // This phone sees the empty list at once, whichever server answers next.
     await readYourWrites();
     refresh();

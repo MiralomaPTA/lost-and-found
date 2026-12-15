@@ -94,14 +94,18 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 /**
  * One past clear-out, as the *Clear out* tab lists it: all that's kept of
- * its list is the counts (spec: *Retention*). Files from before that also
- * carry the admin's name (`done_by_name`) and a `run`, which the next
- * clear-out drops.
+ * its list is the counts (spec: *Retention*).
  */
 export const clearOutSummarySchema = z.looseObject({
   /** The date it counted for, YYYY-MM-DD. */
   date: day,
   done_at: moment,
+  /**
+   * Always "" now. Servers from before counts-only (during a deploy, or after
+   * a rollback) require it and once wrote the admin's name here, which
+   * retention.ts blanks.
+   */
+  done_by_name: z.string().max(60).optional(),
   donated: z.number().int().nonnegative(),
   picked_up: z.number().int().nonnegative(),
   removed: z.number().int().nonnegative(),
@@ -134,6 +138,8 @@ export const itemsFileSchema = z.looseObject({
   last_clear_out: z.looseObject({ date: day, done_at: moment, run: z.string().regex(/^[0-9a-f]{16}$/).optional() }).nullable(),
   /** Every clear-out so far, oldest first. Each one carries the list forward to the next. */
   clear_outs: z.array(clearOutSummarySchema).optional(),
+  /** The `done_at` of the latest clear-out whose old list has been forgotten (see retention.ts). */
+  forgotten_through: moment.optional(),
   /** Items posted, claimed and donated so far (see totals.ts). Missing in files from before totals: they start from `clear_outs`. */
   totals: itemsTotalsSchema.optional(),
   items: z.array(itemSchema),
