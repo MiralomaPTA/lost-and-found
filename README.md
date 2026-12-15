@@ -4,7 +4,7 @@ A small Next.js app that puts the school's lost-and-found bin online. Anyone wit
 
 Everything the app keeps lives in one Cloudflare R2 bucket: a few JSON files and the photos. The app runs on Vercel, like [reimburse-me](https://github.com/MiralomaPTA/reimburse-me) and [asset-manager](https://github.com/MiralomaPTA/asset-manager), and sends no email.
 
-**Status: Phase 1 is built.** Everything in the spec's Phase 1 is in: the school code, the admin code and remembered phones; the grid, the item page, claiming and *My items*; bulk add and adding one from a photo; *Fix tags*; the admin section (*Items*, *Claims*, *Clear out* and *Settings*); and the help page at `/help`. Next: the pilot (see *Before the pilot* below).
+**Status: the pilot is running.** One grade has the link and the code. The whole school hears about it in the Dragon Digest after the grade's two weeks. Everything in the spec's Phase 1 is built: the school code, the admin code and remembered phones; the grid, the item page, claiming and *My items*; bulk add and adding one from a photo; *Fix tags*; the admin section (*Items*, *Claims*, *Clear out* and *Settings*); and the help page at `/help`.
 
 ## Run it locally
 
@@ -64,7 +64,7 @@ One-time steps, mostly in other people's dashboards. The spec's *Rollout plan* h
 
 ## Before the pilot
 
-Once Phase 0 is done and `main` is deployed:
+**Done by Dec 15, 2026: all five steps.** They stay here as a record. Once Phase 0 is done and `main` is deployed:
 
 1. **Settings.** On the admin phone, check *Where the bin is* (it starts as "by the main office"), and the types and colors lists.
 2. **Try it on two phones.** Add an item with each add screen, claim one from another phone, unclaim it, mark one *It wasn't there*, then remove and restore one from the admin section.
