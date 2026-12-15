@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition, type FocusEvent, type React
 import { notThereAction, undoNotThereAction, undoUnclaimAction, unclaimAction, type ChangeResult } from "@/app/actions/claims";
 import { forgetClaimHere } from "@/components/claims/ClaimsProvider";
 import { forgetGridOrigin } from "@/components/nav-origin";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 import type { MyClaimState, MyClaimView } from "@/server/views";
 
 const OFFLINE = "We couldn't reach the Lost & Found. Check your connection and try again.";
@@ -85,6 +86,7 @@ export function MyClaimsList({ rows, contactEmail }: { rows: MyClaimView[]; cont
         setProblem({ claimId: row.claimId, message: result.message });
         return;
       }
+      readFreshAfterChange();
       forgetClaimHere(row.itemId);
       const text = kind === "unclaim" ? `${row.type} unclaimed. It's back on the grid.` : `${row.type} marked as not in the bin.`;
       setPaused(false);
@@ -112,6 +114,7 @@ export function MyClaimsList({ rows, contactEmail }: { rows: MyClaimView[]; cont
         setProblem({ claimId: null, message: result.message });
         list.current?.focus();
       } else {
+        readFreshAfterChange();
         announce("Undone.");
       }
       refresh();

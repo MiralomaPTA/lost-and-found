@@ -40,7 +40,7 @@ export const getVisitor = cache(async (): Promise<Visitor> => {
 
 /**
  * items.json for this request, read once. Usually from the few-second cache;
- * fresh for a phone that has just added something (see FRESH_COOKIE).
+ * fresh for a phone that has just changed something (see FRESH_COOKIE).
  */
 export const getItemsFile = cache(async (): Promise<ItemsFile> => {
   const fresh = (await cookies()).has(FRESH_COOKIE);
@@ -104,7 +104,7 @@ export async function clearTries(): Promise<void> {
   (await cookies()).delete(TRIES_COOKIE);
 }
 
-/** After this phone adds an item: its next pages read items.json fresh for a minute. */
+/** After this phone changes the list: its next pages read items.json fresh for a minute. */
 export async function readYourWrites(): Promise<void> {
   (await cookies()).set(FRESH_COOKIE, "1", { ...cookieOptions, maxAge: FRESH_SECONDS });
 }

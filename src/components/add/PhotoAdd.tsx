@@ -7,6 +7,7 @@ import { CropArea } from "@/components/add/CropArea";
 import { TagPicker, type ColorChoice } from "@/components/add/TagPicker";
 import { boxRect, initialBox, type Box } from "@/lib/image/crop-box";
 import { decodeImage, newClientRef, trimRegion, UnreadablePhotoError, uploadImages } from "@/lib/image/browser";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 import { uploadItem } from "@/lib/upload";
 
 /**
@@ -93,7 +94,10 @@ export function PhotoAdd({ types, colors, contactEmail }: { types: string[]; col
     const earlier = unanswered.current;
     if (!earlier) return true;
     const result = await undoUploadAction(earlier.ref).catch(() => ({ ok: false as const, message: "" }));
-    if (result.ok) unanswered.current = null;
+    if (result.ok) {
+      unanswered.current = null;
+      readFreshAfterChange();
+    }
     return result.ok;
   }
 
@@ -170,6 +174,7 @@ export function PhotoAdd({ types, colors, contactEmail }: { types: string[]; col
       setError(result.message);
       return;
     }
+    readFreshAfterChange();
     setStatus({ kind: "undone" });
     setAnnouncement("Taken back off the list. Fix it and add it again, or pick another photo.");
   }

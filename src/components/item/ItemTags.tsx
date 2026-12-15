@@ -5,6 +5,7 @@ import { changeTagsAction } from "@/app/actions/items";
 import { TagPicker, type ColorChoice } from "@/components/add/TagPicker";
 import { TagIcon } from "@/components/grid/ItemCard";
 import { Swatch } from "@/components/Swatch";
+import { readFreshAfterChange } from "@/lib/read-fresh";
 import type { Swatch as SwatchValue } from "@/server/views";
 
 /**
@@ -78,6 +79,7 @@ export function ItemTags({
   async function send(next: TagValues): Promise<string | null> {
     if (!itemId) return "This item isn't on the list any more.";
     const result = await changeTagsAction(itemId, { type: next.type, color: next.color, has_name: next.hasName }).catch(() => ({ ok: false as const, message: OFFLINE }));
+    if (result.ok) readFreshAfterChange();
     return result.ok ? null : result.message;
   }
 

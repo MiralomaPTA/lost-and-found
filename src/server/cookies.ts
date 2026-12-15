@@ -24,10 +24,12 @@ export const CODE_COOKIE = `${prefix}lf_code`;
 /** Wrong codes in a row, for the one-minute wait. */
 export const TRIES_COOKIE = `${prefix}lf_tries`;
 /**
- * Set for a minute after this phone adds an item. While it's there, pages
- * read items.json fresh instead of from the few-second cache, which may be
- * on another server and not have the item yet: an adder who taps *Done*
- * sees everything they just added.
+ * Set for a minute after this phone changes the list: an add, a claim, an
+ * unclaim, *Fix tags* or an undo. While it's there, pages read items.json
+ * fresh instead of from the few-second cache, which may be on another server
+ * and not have the change yet. So an adder who taps *Done* sees everything
+ * they just added, and a reload right after a claim doesn't show the item as
+ * available again. Adds set it in POST /api/items, the rest in POST /api/fresh.
  */
 export const FRESH_COOKIE = `${prefix}lf_fresh`;
 export const FRESH_SECONDS = 60;

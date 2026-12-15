@@ -303,7 +303,7 @@ The bucket (its name is set with `R2_BUCKET`):
   - A claim on an item someone else claimed in between fails cleanly: "Someone just claimed this." Two people fixing the same item's tags at once both succeed, one after the other, and the later change wins.
   - Writes to `items.json` come a few a minute at the busiest, even with two volunteers doing bulk adds at once, so retries are rare. `settings.json` uses the same safe write. A phone's own file and new activity files don't compete with anything, so they are written directly.
 - **Reads.** A page reads `items.json`, `settings.json` and that phone's file, which also says whether the phone is an admin.
-  - A short in-memory cache (a few seconds, cleared on that server's own writes) smooths out bursts after a newsletter link. A phone that has just added an item reads the list fresh for a minute, so it sees what it added even if another server answers.
+  - A short in-memory cache (a few seconds, cleared on that server's own writes) smooths out bursts after a newsletter link. A phone that has just changed the list (an add, a claim, an unclaim, *Fix tags* or an undo) reads it fresh for a minute, so it sees its own change even if another server answers. A claimed item doesn't come back as available on a reload.
   - Filtering and sorting happen on the server. At about 300 items there is nothing to query.
   - R2's free tier includes 10 million reads a month, with no per-minute limit like Sheets'.
 - **My items** reads the phone's claims from `items.json`. An old link to an item that isn't on the list, with a number from before the last clear-out, says it went at a clear-out.
