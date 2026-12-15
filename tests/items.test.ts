@@ -203,6 +203,16 @@ describe("items.json", () => {
     expect(decode((await t.store.get("backups/items-2026-12-08.json"))!.body).items).toHaveLength(2);
   });
 
+  it("leaves no backup for the clear-out's write, which replaces a list it has to forget", async () => {
+    const t = testDeps({ start: "2026-12-07T18:00:00Z" });
+    await t.store.put(ITEMS_KEY, new TextEncoder().encode(JSON.stringify(fileWith(1))));
+    await changeItems(t.deps, (file) => ({ value: { ...file, items: [] }, result: null }), { backUp: false });
+    expect(await t.store.list("backups/")).toEqual([]);
+    // The day's next write backs up the list as it is by then.
+    await changeItems(t.deps, (file) => ({ value: file, result: null }));
+    expect(decode((await t.store.get("backups/items-2026-12-07.json"))!.body).items).toEqual([]);
+  });
+
   it("backs up the version it actually wrote over when the write had to retry", async () => {
     const t0 = testDeps({ start: "2026-12-07T18:00:00Z" });
     await t0.store.put(ITEMS_KEY, new TextEncoder().encode(JSON.stringify(fileWith(1))));

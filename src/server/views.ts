@@ -1,10 +1,9 @@
 import { upcomingClearOut, type UpcomingClearOut } from "@/lib/clear-out";
-import { ageLabel, dateLabel, daysBetween, pacificDate, relativeDayLabel, shortDate, shortDayLabel } from "@/lib/dates";
+import { ageLabel, dateLabel, daysBetween, pacificDate, relativeDayLabel } from "@/lib/dates";
 import { gridSearch, type GridQuery } from "@/lib/grid-query";
 import { swatchOf, type Swatch } from "@/lib/swatch";
-import type { Archive } from "@/server/archives";
 import { countingFrom } from "@/server/clear-out";
-import { type Item, type ItemsFile } from "@/server/items";
+import { itemNumber, type Item, type ItemsFile } from "@/server/items";
 import { photoUrl } from "@/server/photos";
 import type { Settings } from "@/server/settings";
 
@@ -132,7 +131,8 @@ export type ItemPageView =
       position: { index: number; total: number; prev: string | null; next: string | null } | null;
     }
   | { kind: "removed" }
-  | { kind: "archived"; type: string; color: string; swatch: Swatch; hasName: boolean; added: string; donatedOn: string | null };
+  /** Gone at a clear-out, which keeps nothing of it but the counts. */
+  | { kind: "cleared" };
 
 export function itemPageView(item: Item, file: ItemsFile, settings: Settings, phoneId: string | null, query: GridQuery, now: Date): ItemPageView {
   if (item.status === "removed" || item.status === "donated") return { kind: "removed" };
@@ -158,17 +158,12 @@ export function itemPageView(item: Item, file: ItemsFile, settings: Settings, ph
   };
 }
 
-export function archivedItemView(item: Archive["items"][number], settings: Settings): ItemPageView {
-  if (item.status !== "donated" && item.status !== "claimed") return { kind: "removed" };
-  return {
-    kind: "archived",
-    type: item.type,
-    color: item.color,
-    swatch: swatchFor(settings, item.color),
-    hasName: item.has_name,
-    added: dateLabel(item.added_at),
-    donatedOn: item.status === "donated" && item.donated_at ? shortDate(item.donated_at) : null,
-  };
+/**
+ * An ID that isn't on the list. Every item stays on the list until a
+ * clear-out, so one with a number already handed out went at a clear-out.
+ */
+export function offListView(file: ItemsFile, id: string): ItemPageView | null {
+  return file.last_clear_out && itemNumber(id) < file.next_number ? { kind: "cleared" } : null;
 }
 
 // --- My items ---
@@ -197,18 +192,13 @@ export interface MyClaimView {
 
 export interface MyItemsView {
   current: MyClaimView[];
-  /** Claims from before the last clear-out, assumed picked up. */
-  pickedUp: MyClaimView[];
-  /** "Nov 13", the clear-out they're from. */
-  clearOutDate: string | null;
 }
 
 /**
  * This phone's claims, newest first (spec section 3). Claims the family
- * unclaimed themselves drop off; claims from before the last clear-out show
- * as picked up, without a photo.
+ * unclaimed themselves drop off, and a clear-out takes the rest with it.
  */
-export function myItemsView(file: ItemsFile, archive: Archive | null, phoneId: string, now: Date): MyItemsView {
+export function myItemsView(file: ItemsFile, phoneId: string, now: Date): MyItemsView {
   const current: MyClaimView[] = [];
   for (const item of file.items) {
     for (const claim of item.claims) {
@@ -233,30 +223,6 @@ export function myItemsView(file: ItemsFile, archive: Archive | null, phoneId: s
       });
     }
   }
-  const pickedUp: MyClaimView[] = [];
-  for (const item of archive?.items ?? []) {
-    for (const claim of item.claims) {
-      if (claim.device_id !== phoneId || claim.status !== "picked up") continue;
-      pickedUp.push({
-        itemId: item.id,
-        claimId: claim.id,
-        label: itemLabel(item),
-        type: item.type,
-        title: `${item.type} · ${item.color}`,
-        thumb: null,
-        claimed: `Claimed ${relativeDayLabel(claim.claimed_at, now)}`,
-        claimedAt: claim.claimed_at,
-        state: "picked up",
-        notThere: null,
-        note: null,
-        href: null,
-      });
-    }
-  }
   const newestFirst = (a: MyClaimView, b: MyClaimView) => b.claimedAt.localeCompare(a.claimedAt);
-  return {
-    current: current.sort(newestFirst),
-    pickedUp: pickedUp.sort(newestFirst),
-    clearOutDate: archive ? shortDayLabel(archive.date) : null,
-  };
+  return { current: current.sort(newestFirst) };
 }

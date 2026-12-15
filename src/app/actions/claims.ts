@@ -31,7 +31,7 @@ export type ChangeReason = Exclude<ClaimChange, { ok: true }>["reason"] | "no-co
 export type ChangeResult = { ok: true } | { ok: false; reason: ChangeReason; message: string };
 
 const NO_CODE = "Enter the school code first.";
-const BUSY = "Lots of changes are happening at once. Try again.";
+const BUSY = "Lots of people are making changes right now. Please try again.";
 const GONE = "This item isn't on the list any more.";
 
 async function visitorWithCode() {
@@ -60,9 +60,9 @@ export async function claimAction(itemId: unknown, name?: unknown): Promise<Clai
       await setDeviceName(deps, phoneId, typed);
       phoneName = typed;
       named = true;
-      await logActivity(deps, { actor: phoneId, as_admin: visitor.isAdmin, action: "name_changed", detail: { name: typed } });
+      await logActivity(deps, { actor: phoneId, as_admin: visitor.isAdmin, action: "name_changed" });
     }
-    if (!phoneName) return fail("need-name", "Type a name, such as “Lee family, Rm 12”.");
+    if (!phoneName) return fail("need-name", "Please add a name, like “Lee family, Rm 12”.");
     const outcome = await claim(deps, { itemId, phoneId, name: phoneName });
     if (!outcome.ok) return outcome.reason === "taken" ? fail("taken", "Someone just claimed this.") : fail("gone", GONE);
     if (outcome.changed) {
@@ -77,9 +77,9 @@ export async function claimAction(itemId: unknown, name?: unknown): Promise<Clai
 
 const MESSAGES: Record<Exclude<ClaimChange, { ok: true }>["reason"], string> = {
   gone: GONE,
-  ended: "This claim was already closed, maybe by the PTA. Reload to see where it stands.",
-  changed: "This item has changed since, so it can't be undone here.",
-  taken: "Someone else has claimed it since.",
+  ended: "This claim is already closed. The PTA may have closed it. Reload to see the latest.",
+  changed: "This item changed after you opened the page, so you can't undo it here.",
+  taken: "Someone else claimed it in the meantime.",
 };
 
 async function changeOwnClaim(

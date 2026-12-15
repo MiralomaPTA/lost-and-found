@@ -18,7 +18,7 @@ const MAX_BODY = PHOTO_MAX_BYTES + THUMB_MAX_BYTES + 100_000;
 const NOT_THROUGH = "That upload didn't come through. Try again.";
 
 export async function POST(request: NextRequest) {
-  if (!fromThisSite(request)) return answer(403, { ok: false, reason: "forbidden", message: "This can only be sent from the lost-and-found site." });
+  if (!fromThisSite(request)) return answer(403, { ok: false, reason: "forbidden", message: "This can only be sent from the Lost & Found site." });
 
   const visitor = await getVisitor();
   if (!visitor.canBrowse || !visitor.phoneId) return answer(401, { ok: false, reason: "no-code", message: "Enter the school code first." });

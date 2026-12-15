@@ -11,20 +11,21 @@ import {
 } from "@/lib/clear-out";
 import { dayFromNumber, dayLabel, dayNumber, pacificDate } from "@/lib/dates";
 import { logActivity } from "@/server/activity";
-import { archiveKey, archiveSchema, pendingArchiveKey, type Archive, type ArchivedItem } from "@/server/archives";
 import type { Deps } from "@/server/deps";
 import { ConflictError } from "@/server/docs";
-import { changeItems, loadItems, openClaim, photosInUse, type ClearOutSummary, type ItemsFile } from "@/server/items";
+import { changeItems, loadItems, openClaim, photosInUse, type ClearOutSummary, type Item, type ItemsFile } from "@/server/items";
 import { isPhotoName, photoKey } from "@/server/photos";
 import { forEachLimited } from "@/server/pool";
+import { countsOnly, forgetBeforeClearOut } from "@/server/retention";
 import type { Settings } from "@/server/settings";
 import { foldTotals } from "@/server/totals";
 
 /*
  * Clear-outs (spec section 7). On the day, volunteers empty the bin and an
  * admin taps *Clear out*: available items become donated, open claims close
- * as picked up, the list starts over empty, and every photo from before goes.
- * Nothing here runs on a timer.
+ * as picked up, and the list starts over empty. Of the old list, only the
+ * counts are kept: its photos go now, and its names (in backups and the
+ * activity log) right after (see retention.ts). Nothing here runs on a timer.
  */
 
 // --- Which date a clear-out counts for ---
@@ -193,7 +194,6 @@ export function clearOutCounts(file: ItemsFile): ClearOutCounts {
 }
 
 export interface ClosedList {
-  archive: Archive;
   /** The list to save: empty, with the item numbers carrying on. */
   next: ItemsFile;
   /** Every photo file the old list pointed at. */
@@ -205,67 +205,44 @@ export interface ClosedList {
  * The clear-out itself, worked out without saving anything: every available
  * item becomes donated, every open claim closes as picked up (its item stays
  * claimed, so it never counts as donated), and removed items stay removed.
- * All of them go into the archive, without their photos.
+ * The list that's saved keeps only the counts: the summary and the totals.
  */
-export function closeList(file: ItemsFile, input: { date: string; adminId: string; adminName: string; run: string }, now: Date): ClosedList {
+export function closeList(file: ItemsFile, input: { date: string; run: string }, now: Date): ClosedList {
   const at = now.toISOString();
   const photos: string[] = [];
   let donated = 0;
   let pickedUp = 0;
   let removed = 0;
-  const items: ArchivedItem[] = file.items.map((original) => {
+  // How each item ends, for the totals.
+  const closed: Item[] = file.items.map((original) => {
     const item = structuredClone(original);
     photos.push(item.photo, item.thumb);
     if (item.previous_photo) photos.push(item.previous_photo.photo, item.previous_photo.thumb);
     if (item.status === "available") {
       item.status = "donated";
       item.donated_at = at;
-      item.updated_at = at;
-      item.updated_by = input.adminId;
       donated++;
     } else if (item.status === "claimed") {
       const claim = openClaim(item);
-      if (claim) {
-        claim.status = "picked up";
-        claim.ended_at = at;
-        claim.ended_by = input.adminId;
-      }
-      item.updated_at = at;
-      item.updated_by = input.adminId;
+      if (claim) claim.status = "picked up";
       pickedUp++;
     } else if (item.status === "removed") {
       removed++;
     }
-    // The photos are gone, and the upload reference is no use any more.
-    const archived: ArchivedItem = { ...item, photo: null, thumb: null };
-    delete archived.previous_photo;
-    delete archived.client_ref;
-    return archived;
+    return item;
   });
-  const summary: ClearOutSummary = { date: input.date, done_at: at, done_by_name: input.adminName, donated, picked_up: pickedUp, removed, run: input.run };
-  const archive: Archive = {
-    version: 1,
-    date: input.date,
-    done_at: at,
-    done_by: input.adminId,
-    done_by_name: input.adminName,
-    donated_count: donated,
-    picked_up_count: pickedUp,
-    removed_count: removed,
-    run: input.run,
-    items,
-  };
+  const summary: ClearOutSummary = { date: input.date, done_at: at, done_by_name: "", donated, picked_up: pickedUp, removed };
   const next: ItemsFile = {
     ...file,
     version: 1,
     next_number: file.next_number,
     last_clear_out: { date: input.date, done_at: at, run: input.run },
-    clear_outs: [...(file.clear_outs ?? []), summary],
+    clear_outs: [...(file.clear_outs ?? []).map(countsOnly), summary],
     // The totals keep counting across clear-outs: this list's items go into their stored part.
-    totals: foldTotals(file, items),
+    totals: foldTotals(file, closed),
     items: [],
   };
-  return { archive, next, photos, summary };
+  return { next, photos, summary };
 }
 
 export type ClearOutResult =
@@ -274,27 +251,18 @@ export type ClearOutResult =
   | { ok: false; reason: "done" | "changed" | "busy" };
 
 const ATTEMPTS = 5;
-const encoder = new TextEncoder();
-
-function jsonBytes(value: unknown): Uint8Array {
-  return encoder.encode(JSON.stringify(value, null, 2) + "\n");
-}
 
 /**
  * Runs the clear-out the admin confirmed, for `expectedDate` (the date the
  * *Clear out* tab showed them).
  *
- * The archive and the reset list are two files, and R2 can't save both at
- * once. So the archive goes first under a name of its own (pending), then
- * the list is reset only if it's exactly the list the archive was made from,
- * and only then does the archive get its date's name. If the list changed in
- * between (a family claimed something), it starts again from the new list.
- * If the run stops after the reset, the pending archive still has every item.
+ * The list is reset only if it's exactly the list the counts were taken
+ * from; if it changed in between (a family claimed something), it starts
+ * again from the new list. The reset is the one write that matters: the
+ * photos and names it leaves behind are deleted after it, and again by the
+ * tidy-up if the run stops partway.
  */
-export async function runClearOut(
-  deps: Deps,
-  input: { adminId: string; adminName: string; expectedDate: string; changes: readonly ClearOutChange[] },
-): Promise<ClearOutResult> {
+export async function runClearOut(deps: Deps, input: { adminId: string; expectedDate: string; changes: readonly ClearOutChange[] }): Promise<ClearOutResult> {
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     const file = await loadItems(deps, { fresh: true });
     const now = deps.now();
@@ -302,27 +270,19 @@ export async function runClearOut(
     if (file.last_clear_out?.date === input.expectedDate || plan.kind === "done") return { ok: false, reason: "done" };
     if (plan.date !== input.expectedDate) return { ok: false, reason: "changed" };
 
-    const run = randomBytes(8).toString("hex");
-    const closed = closeList(file, { date: plan.date, adminId: input.adminId, adminName: input.adminName, run }, now);
-    const pending = pendingArchiveKey(run);
-    await deps.store.put(pending, jsonBytes(archiveSchema.parse(closed.archive)), { contentType: "application/json" });
+    const closed = closeList(file, { date: plan.date, run: randomBytes(8).toString("hex") }, now);
     const unchanged = JSON.stringify(file);
     let reset: boolean;
     try {
-      reset = await changeItems<boolean>(deps, (current) => (JSON.stringify(current) === unchanged ? { value: closed.next, result: true } : { result: false }));
+      reset = await changeItems<boolean>(deps, (current) => (JSON.stringify(current) === unchanged ? { value: closed.next, result: true } : { result: false }), {
+        backUp: false,
+      });
     } catch (error) {
-      // Every try was refused, so the list wasn't reset and this archive is no one's.
-      if (error instanceof ConflictError) {
-        await deps.store.delete(pending).catch(() => undefined);
-        continue;
-      }
-      // Anything else leaves it unclear whether the reset went through: keep the archive.
+      // Every try was refused, so the list wasn't reset.
+      if (error instanceof ConflictError) continue;
       throw error;
     }
-    if (!reset) {
-      await deps.store.delete(pending).catch(() => undefined);
-      continue;
-    }
+    if (!reset) continue;
 
     // From here on it has happened, whatever stops the rest: log it now.
     await logActivity(deps, {
@@ -331,30 +291,12 @@ export async function runClearOut(
       action: "cleared_out",
       detail: { date: plan.date, donated: closed.summary.donated, picked_up: closed.summary.picked_up, removed: closed.summary.removed },
     });
-    await nameArchive(deps, closed.archive, run);
     // A deletion that fails is tried once more now, then by tidyBucket after later admin pages.
     const failed = await deletePhotos(deps, await deletePhotos(deps, closed.photos));
     const strays = await sweepOrphanPhotos(deps, new Set(failed)).catch(() => []);
     return { ok: true, summary: closed.summary, photosLeft: failed.length + strays.length };
   }
   return { ok: false, reason: "busy" };
-}
-
-/** Gives a finished run's archive its date's name, then drops the pending copy. */
-async function nameArchive(deps: Deps, archive: Archive, run: string): Promise<void> {
-  const key = archiveKey(archive.date);
-  const body = jsonBytes(archive);
-  const put = await deps.store.put(key, body, { contentType: "application/json", condition: { ifNoneMatch: "*" } });
-  if (!put.ok) {
-    // Perhaps this very write, whose answer was lost. Anything else is another
-    // clear-out's archive for the same date: keep both, and say so.
-    const there = await deps.store.get(key);
-    if (!there || new TextDecoder().decode(there.body) !== new TextDecoder().decode(body)) {
-      console.error(`${key} already exists; this run's archive stays at ${pendingArchiveKey(run)}`);
-      return;
-    }
-  }
-  await deps.store.delete(pendingArchiveKey(run)).catch(() => undefined);
 }
 
 /** Deletes photo files, a few at a time. Says which couldn't be deleted. */
@@ -370,8 +312,7 @@ async function deletePhotos(deps: Deps, names: readonly string[]): Promise<strin
 
 /**
  * A photo uploaded within this long might belong to an add that's still on
- * its way: the photo is saved before the item is put on the list. The same
- * goes for a pending archive: its run may still be going.
+ * its way: the photo is saved before the item is put on the list.
  */
 export const ORPHAN_MIN_AGE_MS = 60 * 60 * 1000;
 
@@ -400,10 +341,9 @@ const lastTidy = new WeakMap<object, number>();
  * Tidies up after clear-outs and *Undo*s; admin pages run it after they
  * render, at most every ten minutes per server (the *Clear out* tab every
  * time):
- * - a finished run's archive that's still pending (the run stopped after
- *   resetting the list) gets its date's name;
- * - any other pending archive over an hour old (a run that failed before
- *   resetting the list) is deleted;
+ * - until the last clear-out's old list is forgotten for good, whatever is
+ *   left of it is deleted (see retention.ts): a run that stopped partway, or
+ *   a backup or log entry that landed just after the reset;
  * - photo files the list doesn't point at, over an hour old, are deleted:
  *   ones a clear-out's deletions missed, or an *Undo*'s.
  */
@@ -411,18 +351,9 @@ export async function tidyBucket(deps: Deps, { force = false }: { force?: boolea
   const now = deps.now().getTime();
   if (!force && now - (lastTidy.get(deps.store) ?? -Infinity) < TIDY_EVERY_MS) return;
   lastTidy.set(deps.store, now);
-  const file = await loadItems(deps, { fresh: true });
-  const finished = new Set([file.last_clear_out?.run, ...(file.clear_outs ?? []).map((c) => c.run)].filter(Boolean));
-  for (const { key, modified } of await deps.store.listObjects("archive/pending/")) {
-    const run = /^archive\/pending\/([0-9a-f]{16})\.json$/.exec(key)?.[1];
-    if (!run) continue;
-    if (finished.has(run)) {
-      const archive = await deps.docs.read(key, archiveSchema);
-      if (archive) await nameArchive(deps, archive, run);
-    } else if (now - modified.getTime() > ORPHAN_MIN_AGE_MS) {
-      await deps.store.delete(key);
-    }
-  }
+  await loadItems(deps, { fresh: true })
+    .then((file) => forgetBeforeClearOut(deps, file))
+    .catch((error) => console.error("Couldn't forget the old list", error));
   await sweepOrphanPhotos(deps);
 }
 

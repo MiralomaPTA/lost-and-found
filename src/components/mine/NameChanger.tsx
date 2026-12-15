@@ -20,7 +20,7 @@ export function NameChanger({ name }: { name: string | null }) {
     <div className="flex items-center justify-between gap-3 rounded-xl bg-page py-2.5 pr-2 pl-3.5">
       <div className="flex flex-col gap-px">
         <span className="text-xs font-semibold text-muted">{name ? "The PTA sees your name as" : "No name yet"}</span>
-        <span className="text-base font-bold">{name ?? "You'll be asked for one with your first claim"}</span>
+        <span className="text-base font-bold">{name ?? "We'll ask the first time you claim something"}</span>
       </div>
       <button type="button" onClick={() => setEditing(true)} className="h-11 flex-none cursor-pointer rounded-[10px] px-3.5 text-[15px] font-bold text-brand">
         {name ? "Change" : "Add"}

@@ -4,7 +4,7 @@
  *
  * In production their names start with `__Host-`. Browsers only accept such a
  * cookie from this exact host, over HTTPS, with `Path=/` and no `Domain`, so a
- * page on another miralomasf.com subdomain can't plant one ("cookie tossing").
+ * page on another subdomain of the school's domain can't plant one ("cookie tossing").
  * The prefix needs HTTPS, so development uses plain names.
  *
  * This file has no Node-only imports, so the proxy can use it too.

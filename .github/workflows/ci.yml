@@ -19,3 +19,6 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+        env:
+          # A production build requires one. This stands in for the real address.
+          CONTACT_EMAIL: lostandfound@example.org

@@ -120,7 +120,7 @@ export function PhotoAdd({ types, colors, contactEmail }: { types: string[]; col
       setStatus(before.kind === "reading" ? (picked ? { kind: "ready" } : { kind: "empty" }) : before);
       setError(
         problem instanceof UnreadablePhotoError
-          ? "This photo's format can't be read in this browser. Try another photo, or a screenshot of it."
+          ? "This browser can't open that kind of photo. Try another one, or a screenshot of it."
           : "Something went wrong reading that photo. Try again.",
       );
     }
@@ -137,7 +137,7 @@ export function PhotoAdd({ types, colors, contactEmail }: { types: string[]; col
         ref = earlier.ref;
       } else {
         if (!(await settleUnanswered())) {
-          setError("Couldn't check on the earlier try. Check the connection and try again.");
+          setError("We couldn't check on your last try. Check your connection and try again.");
           setStatus({ kind: "ready" });
           return;
         }
@@ -164,7 +164,7 @@ export function PhotoAdd({ types, colors, contactEmail }: { types: string[]; col
   async function undo() {
     if (status.kind !== "added" || undoing) return;
     setUndoing(true);
-    const result = await undoAddAction(status.itemId).catch(() => ({ ok: false as const, message: "Couldn't reach the lost and found. Try again." }));
+    const result = await undoAddAction(status.itemId).catch(() => ({ ok: false as const, message: "We couldn't reach the Lost & Found. Please try again." }));
     setUndoing(false);
     if (!result.ok) {
       setError(result.message);

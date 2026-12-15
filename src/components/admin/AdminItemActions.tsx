@@ -20,7 +20,7 @@ const REASONS = [
   ["other", "Other"],
 ] as const;
 
-const OFFLINE = "Couldn't reach the lost and found. Try again.";
+const OFFLINE = "We couldn't reach the Lost & Found. Please try again.";
 
 /** *Replace photo*, *Remove* (with a reason) and *Restore* on the admin item page (spec section 6). */
 export function AdminItemActions({ itemId, label, status }: { itemId: string; label: string; status: "available" | "claimed" | "removed" | "donated" }) {
@@ -40,7 +40,7 @@ export function AdminItemActions({ itemId, label, status }: { itemId: string; la
       const image = await decodeImage(file);
       setPicked({ image, start: initialBox(image.width, image.height, trimRegion(image, { x: 0, y: 0, w: image.width, h: image.height })) });
     } catch (error) {
-      setProblem(error instanceof UnreadablePhotoError ? "That photo's format can't be read in this browser. Try another." : "Something went wrong reading that photo.");
+      setProblem(error instanceof UnreadablePhotoError ? "This browser can't open that kind of photo. Try another one." : "Something went wrong reading that photo.");
     }
   }
 

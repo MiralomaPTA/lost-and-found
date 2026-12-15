@@ -56,7 +56,7 @@ export function addEntry(settings: Settings, kind: ListKind, input: { name: unkn
   const problem = nameProblem(settings, kind, name);
   if (problem || !name) return { ok: false, error: problem ?? "Type a name." };
   const list = entries(settings, kind);
-  if (list.length >= LIST_MAX) return { ok: false, error: `The list is full: it holds up to ${LIST_MAX}. Hide or rename one instead.` };
+  if (list.length >= LIST_MAX) return { ok: false, error: `The list is full. It holds up to ${LIST_MAX}. Hide or rename one instead.` };
   const sort = list.reduce((max, entry) => Math.max(max, entry.sort), -1) + 1;
   if (kind === "colors") {
     const swatch = cleanSwatch(input.swatch);
@@ -144,7 +144,7 @@ export function inUseCounts(file: ItemsFile, kind: ListKind): Map<string, number
 
 export const BIN_DESCRIPTION_MAX = 120;
 
-/** "by the main office": it finishes "Pick it up from the lost-and-found bin …". A final period is dropped. */
+/** "by the main office": it finishes "Pick it up from the Lost & Found bin …". A final period is dropped. */
 export function cleanBinDescription(input: unknown): string | null {
   if (typeof input !== "string") return null;
   const text = input.normalize("NFKC").trim().replace(/\s+/g, " ").replace(/[.\s]+$/, "");

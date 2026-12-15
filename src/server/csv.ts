@@ -1,13 +1,12 @@
 import { pacificDateTime } from "@/lib/dates";
 import { reasonLabel } from "@/server/admin-views";
-import type { Archive, ArchivedItem } from "@/server/archives";
 import type { Item } from "@/server/items";
 import { phoneCode } from "@/server/phone-code";
 
 /*
- * *Download CSV* (spec: *No hand editing*): the current list on Settings,
- * and each clear-out's items on the *Clear out* tab. Admins only. Like the
- * admin pages, it shows names and short phone codes, never a phone's ID.
+ * *Download CSV* (spec: *No hand editing*): the current list, on Settings.
+ * Admins only. Like the admin pages, it shows names and short phone codes,
+ * never a phone's ID.
  */
 
 type Cell = string | number | boolean | null | undefined;
@@ -32,12 +31,12 @@ const HEADER = ["Item", "Status", "Type", "Color", "Has a name", "Added", "Added
 
 const CLAIM_LABELS = { open: "Open", unclaimed: "Unclaimed by the family", undone: "Undone by an admin", "not found": "It wasn't there", "picked up": "Picked up" } as const;
 
-function statusLabel(item: Item | ArchivedItem): string {
+function statusLabel(item: Item): string {
   if (item.status === "claimed") return item.claims.some((c) => c.status === "picked up") ? "Picked up" : "Claimed";
   return item.status[0].toUpperCase() + item.status.slice(1);
 }
 
-function itemRow(item: Item | ArchivedItem): Cell[] {
+function itemRow(item: Item): Cell[] {
   // The claim that tells the item's story: the open or picked-up one, otherwise the latest.
   const claim = item.claims.find((c) => c.status === "open" || c.status === "picked up") ?? item.claims.at(-1);
   return [
@@ -61,12 +60,8 @@ function itemRow(item: Item | ArchivedItem): Cell[] {
 
 const byNumber = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id, "en", { numeric: true });
 
-export function itemsCsv(items: readonly (Item | ArchivedItem)[]): string {
+export function itemsCsv(items: readonly Item[]): string {
   return toCsv(HEADER, [...items].sort(byNumber).map(itemRow));
-}
-
-export function archiveCsv(archive: Archive): string {
-  return itemsCsv(archive.items);
 }
 
 /** The answer for a download: never cached anywhere, since it carries names. */

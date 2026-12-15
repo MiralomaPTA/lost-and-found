@@ -39,7 +39,7 @@ export function UndoClaimForm({ itemId, claimId, label }: { itemId: string; clai
         if (busy) return;
         setBusy(true);
         setProblem(null);
-        const result = await undoClaimAction(itemId, claimId, note).catch(() => ({ ok: false as const, message: "Couldn't reach the lost and found. Try again." }));
+        const result = await undoClaimAction(itemId, claimId, note).catch(() => ({ ok: false as const, message: "We couldn't reach the Lost & Found. Please try again." }));
         setBusy(false);
         if (!result.ok) {
           setProblem(result.message);

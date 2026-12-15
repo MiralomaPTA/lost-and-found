@@ -29,7 +29,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <ClaimsProvider hasName={Boolean(visitor.device?.name)} openClaimIds={openClaimIds} bin={settings.bin_description} contactEmail={config.contactEmail}>
-      <h1 className="sr-only">Everything in the lost-and-found bin</h1>
+      <h1 className="sr-only">Everything in the Lost & Found bin</h1>
       <div className="-mx-4 -mt-6 mb-3 flex flex-col sm:mx-0 sm:mt-0 sm:gap-3">
         {showReminder(pacificDate(now), clearOut) && <PickupReminder day={dayLabel(clearOut.date)} overdue={clearOut.overdue} openClaims={openClaimIds.length} />}
         <section aria-label="Sort and filter" className="border-b border-line bg-white py-2.5 sm:rounded-2xl sm:border">
@@ -40,7 +40,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       {inBin === 0 ? (
         <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
           <p className="text-base font-bold">The bin is empty right now</p>
-          <p className="max-w-sm text-sm text-muted">New things show up here as soon as someone photographs them.</p>
+          <p className="max-w-sm text-sm text-muted">New finds show up here as soon as someone snaps a photo.</p>
           <Link href="/add" className="btn-secondary btn-small mt-2">
             Add something
           </Link>

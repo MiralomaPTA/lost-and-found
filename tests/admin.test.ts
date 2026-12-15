@@ -65,7 +65,7 @@ describe("admins' changes", () => {
     expect(file.items[0]).toMatchObject({ status: "removed", removed_reason: "returned in person", removed_by: ADMIN });
     expect(file.items[0].claims[0]).toMatchObject({ status: "undone", ended_by: ADMIN });
     // The family sees it was removed, not put back.
-    expect(myItemsView(file, null, PHONE_B, NOW).current[0].state).toBe("removed");
+    expect(myItemsView(file, PHONE_B, NOW).current[0].state).toBe("removed");
     expect(undoRemoval(file, { itemId: "L-0001", adminId: ADMIN }, NOW).ok).toBe(true);
     expect(file.items[0]).toMatchObject({ status: "claimed", removed_reason: null });
     expect(file.items[0].claims[0]).toMatchObject({ status: "open", ended_by: null });
@@ -92,7 +92,7 @@ describe("admins' changes", () => {
     const file = claimed();
     expect(undoClaimAsAdmin(file, { itemId: "L-0001", claimId: "c-0000000001", adminId: ADMIN, note: "This belongs to another student." }, NOW).ok).toBe(true);
     expect(file.items[0].status).toBe("available");
-    expect(myItemsView(file, null, PHONE_B, NOW).current[0]).toMatchObject({ state: "put back", note: "This belongs to another student." });
+    expect(myItemsView(file, PHONE_B, NOW).current[0]).toMatchObject({ state: "put back", note: "This belongs to another student." });
     expect(reopenClaim(file, { itemId: "L-0001", claimId: "c-0000000001", adminId: ADMIN }, NOW).ok).toBe(true);
     expect(file.items[0].claims[0]).toMatchObject({ status: "open", note: null });
     undoClaimAsAdmin(file, { itemId: "L-0001", claimId: "c-0000000001", adminId: ADMIN, note: null }, NOW);
@@ -140,7 +140,7 @@ describe("admins' changes", () => {
     const file = claimed();
     removeItem(file, { itemId: "L-0001", adminId: ADMIN, reason: "returned in person" }, NOW);
     restoreItem(file, { itemId: "L-0001", adminId: ADMIN }, NOW);
-    expect(myItemsView(file, null, PHONE_B, NOW).current[0].state).toBe("removed");
+    expect(myItemsView(file, PHONE_B, NOW).current[0].state).toBe("removed");
     expect(recentClaims(file, new Map([[ADMIN, "Dana K."]]), NOW)[0].outcome).toMatch(/^Item removed by Dana K\./);
   });
 });

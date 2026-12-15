@@ -77,6 +77,8 @@ describe("claiming", () => {
     expect(await claimAction("L-0002")).toMatchObject({ ok: true });
     // The test clock stands still, so the entries' file names don't sort by time.
     expect((await activity()).map((a) => a.action).sort()).toEqual(["claimed", "claimed", "name_changed"]);
+    // The log says the name changed, but not what to: names live only in the phone's file and the list.
+    expect(JSON.stringify(await activity())).not.toContain("Lee");
   });
 
   it("tells the second phone someone just claimed it", async () => {
@@ -152,7 +154,7 @@ describe("a phone's own claims", () => {
     await asPhone(PHONE_C);
     await claimAction("L-0001");
     await asPhone(PHONE_B);
-    expect(await undoUnclaimAction("L-0001", claimId)).toEqual({ ok: false, reason: "taken", message: "Someone else has claimed it since." });
+    expect(await undoUnclaimAction("L-0001", claimId)).toEqual({ ok: false, reason: "taken", message: "Someone else claimed it in the meantime." });
   });
 
   it("won't let another phone close it, even with the claim ID", async () => {

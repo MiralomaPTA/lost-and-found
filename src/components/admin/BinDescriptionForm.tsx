@@ -5,7 +5,7 @@ import { saveBinDescriptionAction } from "@/app/actions/settings";
 import { SubmitButton } from "@/components/SubmitButton";
 import { NO_STATE } from "@/lib/form-state";
 
-/** Where the bin is: it finishes "Pick it up from the lost-and-found bin …", which families see after claiming. */
+/** Where the bin is: it finishes "Pick it up from the Lost & Found bin …", which families see after claiming. */
 export function BinDescriptionForm({ current }: { current: string }) {
   const [state, run, pending] = useActionState(saveBinDescriptionAction, NO_STATE);
   // Controlled, so saving doesn't reset or remount it (and keyboard focus stays put).
@@ -19,7 +19,7 @@ export function BinDescriptionForm({ current }: { current: string }) {
   return (
     <form action={run} className="flex flex-col gap-2.5">
       <label htmlFor="bin" className="text-[13px] font-semibold text-muted">
-        Pick it up from the lost-and-found bin…
+        Pick it up from the Lost & Found bin…
       </label>
       <div className="flex gap-2">
         <input
@@ -41,7 +41,7 @@ export function BinDescriptionForm({ current }: { current: string }) {
       </div>
       <div id="bin-preview" className="flex flex-col gap-0.5 rounded-xl bg-page px-3.5 py-2.5">
         <span className="text-[11px] font-bold tracking-[0.04em] text-muted uppercase">People see after claiming</span>
-        <span className="text-sm">Pick it up from the lost-and-found bin {preview}.</span>
+        <span className="text-sm">Pick it up from the Lost & Found bin {preview}.</span>
       </div>
       {/* Always on the page, so a screen reader hears "Saved." when it appears. */}
       <p id="bin-saved" role="status" className="text-sm font-semibold text-ok empty:hidden">

@@ -22,7 +22,7 @@ export interface ComingDateRow {
   move: { min: string; max: string; start: string } | null;
 }
 
-const OFFLINE = "Couldn't reach the lost and found. Try again.";
+const OFFLINE = "We couldn't reach the Lost & Found. Please try again.";
 const ROW_BUTTON =
   "h-10 flex-none cursor-pointer rounded-[10px] border border-field bg-white px-3 text-sm font-bold text-ink hover:bg-page aria-disabled:cursor-wait aria-disabled:opacity-60";
 

@@ -34,7 +34,7 @@ export interface Adder {
   isAdmin: boolean;
 }
 
-const BUSY = "Lots of changes are happening at once. Try again.";
+const BUSY = "Lots of people are making changes right now. Please try again.";
 
 export type AddResult = { ok: true; item: Item; existing: boolean } | { ok: false; reason: "bad-request" | "busy"; message: string };
 

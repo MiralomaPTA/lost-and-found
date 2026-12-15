@@ -22,7 +22,7 @@ export function RestoreButton({ itemId, label, className = "" }: { itemId: strin
           if (waiting) return;
           setBusy(true);
           setProblem(null);
-          const result = await restoreItemAction(itemId).catch(() => ({ ok: false as const, message: "Couldn't reach the lost and found. Try again." }));
+          const result = await restoreItemAction(itemId).catch(() => ({ ok: false as const, message: "We couldn't reach the Lost & Found. Please try again." }));
           setBusy(false);
           if (!result.ok) {
             setProblem(result.message);

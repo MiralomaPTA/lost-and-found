@@ -17,7 +17,7 @@ export function PickupReminder({ day, overdue, openClaims }: { day: string; over
       </svg>
       <div className="flex flex-col gap-0.5 text-[13px] leading-snug">
         <span className="font-bold">
-          {overdue ? `The ${day} clear-out hasn't happened yet. Everything still here goes to donation when it does.` : `Everything still here on ${day} goes to donation.`}
+          {overdue ? `The ${day} clear-out is running late. When it happens, everything still here gets donated.` : `Everything still here on ${day} gets donated.`}
         </span>
         {count > 0 && (
           <Link href="/mine" className="text-warn underline hover:text-warn">

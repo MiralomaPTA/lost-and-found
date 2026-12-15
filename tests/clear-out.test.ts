@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
-/* Clear-outs and the rest of Settings: the dates, the run itself, the CSVs, the types and colors lists, and their actions. */
+/* Clear-outs and the rest of Settings: the dates, the run itself and what it forgets, the CSV, the types and colors lists, and their actions. */
 const h = vi.hoisted(() => ({ jar: new Map<string, string>(), deps: { current: null as unknown } }));
 
 vi.mock("next/headers", () => ({
@@ -21,14 +22,12 @@ vi.mock("next/cache", () => ({ refresh: () => {} }));
 vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<object>()), after: (task: () => unknown) => void Promise.resolve().then(task) }));
 vi.mock("@/server/deps", () => ({ getDeps: async () => (h.deps.current as { deps: unknown }).deps }));
 
-import { NextRequest } from "next/server";
 import { clearOutAction, moveClearOutAction, putBackClearOutAction, skipClearOutAction } from "@/app/actions/clear-out";
 import { addTagAction, editTagAction, reorderTagsAction, saveBinDescriptionAction } from "@/app/actions/settings";
-import { GET as archiveCsvRoute } from "@/app/admin/clear-out/[file]/route";
 import { GET as itemsCsvRoute } from "@/app/admin/items.csv/route";
 import { changeTagsAction } from "@/app/actions/items";
 import { upcomingClearOut, type ClearOutChange } from "@/lib/clear-out";
-import { archiveKey, lastArchive, pendingArchiveKey, readArchive } from "@/server/archives";
+import { logActivity } from "@/server/activity";
 import {
   clearOutPlan,
   closeList,
@@ -44,9 +43,10 @@ import {
 } from "@/server/clear-out";
 import { CODE_COOKIE, PHONE_COOKIE } from "@/server/cookies";
 import { itemsCsv } from "@/server/csv";
-import { addItem, changeItems, claimItem, emptyItemsFile, ITEMS_KEY, loadItems, markNotThere, type ItemsFile } from "@/server/items";
+import { addItem, changeItems, claimItem, emptyItemsFile, ITEMS_KEY, loadItems, markNotThere, type ClearOutSummary, type ItemsFile } from "@/server/items";
 import { phoneCode } from "@/server/phone-code";
 import { becomeAdmin, deviceKey, forgetOldPhones, schoolCodeProof, setDeviceName } from "@/server/phones";
+import { forgetBeforeClearOut, SETTLE_MS } from "@/server/retention";
 import { memoryObjectStore } from "@/server/storage/memory";
 import type { ObjectStore } from "@/server/storage/types";
 import { changeSchoolCode, loadSettings, startingSettings, type Settings } from "@/server/settings";
@@ -57,8 +57,13 @@ import { PHONE_A, PHONE_B, PHONE_C, photoNames, racingStore, testDeps } from "./
 const ADMIN = PHONE_C;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
-const RUN = "0123456789abcdef";
 const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+const bytes = (text: string) => new TextEncoder().encode(text);
+
+/** Every activity entry in the bucket. */
+async function activityIn(store: ObjectStore): Promise<{ action: string; item_id?: string }[]> {
+  return Promise.all((await store.list("activity/")).map(async (key) => JSON.parse(decode((await store.get(key))!.body))));
+}
 
 /** Items added at `addedAt`, numbered from L-0001. */
 function list(count: number, addedAt = "2026-12-01T18:00:00Z", type = "Jacket"): ItemsFile {
@@ -233,33 +238,32 @@ describe("moving and skipping dates", () => {
 });
 
 describe("closing the list", () => {
-  it("donates what's available, closes open claims as picked up, keeps removed ones, and archives them all without photos", () => {
+  it("donates what's available, closes open claims as picked up, keeps removed ones, and keeps only the counts", () => {
     const file = bin();
+    // A summary written before clear-outs kept only counts: it names the admin.
+    const older = { date: "2026-11-13", done_at: "2026-11-13T23:00:00Z", done_by_name: "Sam", donated: 0, picked_up: 0, removed: 0, run: "fedcba9876543210" };
+    file.clear_outs = [older as ClearOutSummary];
     const before = structuredClone(file);
     const now = new Date("2026-12-11T22:00:00Z");
-    const closed = closeList(file, { date: "2026-12-11", adminId: ADMIN, adminName: "Dana", run: RUN }, now);
+    const closed = closeList(file, { date: "2026-12-11", run: "0123456789abcdef" }, now);
     expect(file).toEqual(before);
-    expect(closed.summary).toEqual({ date: "2026-12-11", done_at: now.toISOString(), done_by_name: "Dana", donated: 1, picked_up: 1, removed: 1, run: RUN });
-    expect(closed.archive.items.map((i) => [i.id, i.status, i.photo, i.thumb])).toEqual([
-      ["L-0001", "donated", null, null],
-      ["L-0002", "claimed", null, null],
-      ["L-0003", "removed", null, null],
-    ]);
-    expect(closed.archive.items[0]).toMatchObject({ donated_at: now.toISOString(), updated_by: ADMIN });
-    expect("previous_photo" in closed.archive.items[0] || "client_ref" in closed.archive.items[0]).toBe(false);
-    expect(closed.archive.items[1].claims[0]).toMatchObject({ status: "picked up", ended_at: now.toISOString(), ended_by: ADMIN });
-    expect(closed.archive.items[2].claims[0].status).toBe("not found");
+    expect(closed.summary).toEqual({ date: "2026-12-11", done_at: now.toISOString(), done_by_name: "", donated: 1, picked_up: 1, removed: 1 });
     // Every photo and thumbnail, and the one kept for Undo.
     expect(closed.photos).toHaveLength(8);
     expect(closed.next).toEqual({
       version: 1,
       next_number: 4,
-      last_clear_out: { date: "2026-12-11", done_at: now.toISOString(), run: RUN },
-      clear_outs: [closed.summary],
+      last_clear_out: { date: "2026-12-11", done_at: now.toISOString(), run: "0123456789abcdef" },
+      clear_outs: [{ date: "2026-11-13", done_at: "2026-11-13T23:00:00Z", done_by_name: "", donated: 0, picked_up: 0, removed: 0 }, closed.summary],
       // The three items go into the totals: one donated, one claimed, and the one that wasn't there still counts as posted.
-      totals: { posted: { base: 3, since: null }, claimed: { base: 1, since: null }, donated: { base: 1, since: null }, clear_outs_counted: 1 },
+      totals: { posted: { base: 3, since: null }, claimed: { base: 1, since: null }, donated: { base: 1, since: null }, clear_outs_counted: 2 },
       items: [],
     });
+    // Nothing in it names anyone or says which phone did what.
+    expect(JSON.stringify(closed.next)).not.toMatch(/Sam|Lee|Volunteer|[abc]{32}/);
+    // A server from before counts-only (mid-deploy, or after a rollback) can still read it: its schema required an admin's name.
+    const olderSummary = z.looseObject({ date: z.string(), done_at: z.string(), done_by_name: z.string().max(60), donated: z.number(), picked_up: z.number(), removed: z.number() });
+    for (const summary of closed.next.clear_outs ?? []) expect(olderSummary.safeParse(summary).success).toBe(true);
   });
 });
 
@@ -274,9 +278,9 @@ describe("running a clear-out", () => {
     return names;
   }
 
-  const input = { adminId: ADMIN, adminName: "Dana", expectedDate: "2026-12-11", changes: [] };
+  const input = { adminId: ADMIN, expectedDate: "2026-12-11", changes: [] };
 
-  it("archives under its date, starts the list over and deletes every old photo, but not one still uploading", async () => {
+  it("starts the list over and deletes every old photo, but not one still uploading", async () => {
     const t = testDeps();
     await setUp(t);
     const stray = photoNames();
@@ -290,14 +294,11 @@ describe("running a clear-out", () => {
     const now = await loadItems(t.deps, { fresh: true });
     expect(now).toMatchObject({ items: [], next_number: 4, last_clear_out: { date: "2026-12-11" }, clear_outs: [expect.objectContaining({ donated: 1 })] });
     expect(await t.store.list("photos/")).toEqual([`photos/${uploading.photo}`]);
-    expect(await t.store.list("archive/")).toEqual([archiveKey("2026-12-11")]);
-    expect((await readArchive(t.deps, "2026-12-11"))?.items).toHaveLength(3);
-
-    // The family's My items shows the claim as picked up.
-    const mine = myItemsView(now, await lastArchive(t.deps, now), PHONE_B, t.deps.now());
-    expect(mine.pickedUp.map((c) => c.itemId)).toEqual(["L-0002"]);
-    const actions = await Promise.all((await t.store.list("activity/")).map(async (key) => JSON.parse(decode((await t.store.get(key))!.body))));
-    expect(actions).toEqual([expect.objectContaining({ action: "cleared_out", actor: ADMIN, detail: { date: "2026-12-11", donated: 1, picked_up: 1, removed: 1 } })]);
+    // The family's claim went with the list.
+    expect(myItemsView(now, PHONE_B, t.deps.now()).current).toEqual([]);
+    expect(await activityIn(t.store)).toEqual([
+      expect.objectContaining({ action: "cleared_out", actor: ADMIN, detail: { date: "2026-12-11", donated: 1, picked_up: 1, removed: 1 } }),
+    ]);
   });
 
   it("does nothing on a second tap, or when the date it counts for isn't the one shown", async () => {
@@ -310,7 +311,7 @@ describe("running a clear-out", () => {
     expect((await loadItems(t.deps, { fresh: true })).clear_outs).toHaveLength(1);
   });
 
-  it("starts again from the new list when something changes on it partway, so the archive has it", async () => {
+  it("starts again from the new list when something changes on it partway, so the counts have it", async () => {
     const base = memoryObjectStore();
     const t = testDeps({ store: racingStore(base, ITEMS_KEY, 0) });
     await setUp(t);
@@ -320,43 +321,101 @@ describe("running a clear-out", () => {
     const racing = racingStore(base, ITEMS_KEY, 1, JSON.stringify(busier));
     const r = testDeps({ store: racing });
 
-    expect((await runClearOut(r.deps, input)).ok).toBe(true);
-    expect((await readArchive(r.deps, "2026-12-11"))?.items.map((i) => i.id)).toEqual(["L-0001", "L-0002", "L-0003", "L-0004"]);
-    expect(await base.list("archive/")).toEqual([archiveKey("2026-12-11")]);
+    expect(await runClearOut(r.deps, input)).toMatchObject({ ok: true, summary: { donated: 2, picked_up: 1, removed: 1 } });
     expect((await loadItems(r.deps, { fresh: true })).next_number).toBe(5);
   });
 
-  it("if it stops after the reset, it's logged, the pending archive still answers, and the tidy-up finishes it", async () => {
-    const inner = memoryObjectStore();
-    let fail = true;
-    const store: ObjectStore = {
-      ...inner,
-      async put(key, body, options) {
-        if (key === archiveKey("2026-12-11") && fail) {
-          fail = false;
-          throw new Error("network down");
-        }
-        return inner.put(key, body, options);
-      },
-    };
-    const t = testDeps({ store });
+  it("then forgets the old list: backups from before it, old archives, and the activity about items and names", async () => {
+    const t = testDeps();
     await setUp(t);
-    await expect(runClearOut(t.deps, input)).rejects.toThrow("network down");
-    const logged = await Promise.all((await inner.list("activity/")).map(async (key) => JSON.parse(decode((await inner.get(key))!.body)).action));
-    expect(logged).toEqual(["cleared_out"]);
+    // Yesterday's and this morning's backups hold the old list, names and all.
+    await t.store.put("backups/items-2026-12-06.json", bytes("{}"));
+    await t.store.put("backups/items-2026-12-07.json", bytes("{}"));
+    // Archives an older version wrote, one of them never named.
+    await t.store.put("archive/2026-11-13.json", bytes("{}"));
+    await t.store.put("archive/pending/aaaaaaaaaaaaaaaa.json", bytes("{}"));
+    // An entry from before names stopped going in the log.
+    await logActivity(t.deps, { actor: PHONE_B, as_admin: false, action: "name_changed", detail: { name: "Lee family" } });
+    await logActivity(t.deps, { actor: PHONE_B, as_admin: false, action: "claimed", item_id: "L-0002", claim_id: "c-0000000002" });
+    await logActivity(t.deps, { actor: ADMIN, as_admin: true, action: "claim_undone", item_id: "L-0003", detail: { note: "Lee says it isn't theirs" } });
+    await logActivity(t.deps, { actor: ADMIN, as_admin: true, action: "school_code_changed" });
+    t.advance(HOUR);
 
-    const now = await loadItems(t.deps, { fresh: true });
-    expect(now.items).toEqual([]);
-    const run = now.last_clear_out?.run;
-    expect(run).toMatch(/^[0-9a-f]{16}$/);
-    expect(await inner.list("archive/")).toEqual([pendingArchiveKey(run!)]);
-    expect((await lastArchive(t.deps, now))?.items).toHaveLength(3);
-    expect(await runClearOut(t.deps, input)).toEqual({ ok: false, reason: "done" });
+    expect((await runClearOut(t.deps, input)).ok).toBe(true);
+    const doneAt = (await loadItems(t.deps, { fresh: true })).last_clear_out!.done_at;
+    // The reset itself leaves no backup of the list it replaced.
+    expect((await t.store.list("backups/")).sort()).toEqual(["backups/items-2026-12-06.json", "backups/items-2026-12-07.json"]);
+    // An entry about the old list that lands just after the reset goes too; a later one stays.
+    t.advance(30 * 1000);
+    await logActivity(t.deps, { actor: PHONE_B, as_admin: false, action: "unclaimed", item_id: "L-0002", claim_id: "c-0000000002" });
+    t.advance(5 * 60 * 1000);
+    await logActivity(t.deps, { actor: PHONE_A, as_admin: false, action: "added", item_id: "L-0004" });
 
-    await tidyBucket(t.deps, { force: true });
-    expect(await inner.list("archive/")).toEqual([archiveKey("2026-12-11")]);
-    // The photos the run didn't get to go too (they're long past the hour).
-    expect(await inner.list("photos/")).toEqual([]);
+    expect(await forgetBeforeClearOut(t.deps, await loadItems(t.deps, { fresh: true }))).toBe(0);
+    expect(await t.store.list("backups/")).toEqual([]);
+    expect(await t.store.list("archive/")).toEqual([]);
+    expect((await activityIn(t.store)).map((entry) => entry.item_id ?? entry.action).sort()).toEqual(["L-0004", "cleared_out", "school_code_changed"]);
+    // Too soon after the clear-out to call it done: something could still land.
+    expect((await loadItems(t.deps, { fresh: true })).forgotten_through).toBeUndefined();
+
+    // Another server's first backup of the day, of the new list, minutes after the reset: it stays.
+    await t.store.put("backups/items-2026-12-07.json", bytes("{}"));
+    t.advance(SETTLE_MS);
+    expect(await forgetBeforeClearOut(t.deps, await loadItems(t.deps, { fresh: true }))).toBe(0);
+    expect(await t.store.list("backups/")).toEqual(["backups/items-2026-12-07.json"]);
+    // Done for good: the next run doesn't even look.
+    const done = await loadItems(t.deps, { fresh: true });
+    expect(done.forgotten_through).toBe(doneAt);
+    const listed: string[] = [];
+    const listObjects = t.store.listObjects.bind(t.store);
+    t.store.listObjects = async (prefix) => {
+      listed.push(prefix);
+      return listObjects(prefix);
+    };
+    expect(await forgetBeforeClearOut(t.deps, done)).toBe(0);
+    expect(listed).toEqual([]);
+  });
+
+  it("goes ahead when one step fails, forgets old phones either way, and tries again next time", async () => {
+    // A phone last used over a year before the clear-out.
+    const t = testDeps({ start: "2025-11-01T16:00:00Z" });
+    await setDeviceName(t.deps, PHONE_A, "Long gone");
+    t.advance(Date.parse("2026-12-07T16:00:00Z") - Date.parse("2025-11-01T16:00:00Z"));
+    await setUp(t);
+    await t.store.put("backups/items-2026-12-06.json", bytes("{}"));
+    await t.store.put("archive/2026-11-13.json", bytes("{}"));
+    await logActivity(t.deps, { actor: PHONE_B, as_admin: false, action: "claimed", item_id: "L-0002", claim_id: "c-0000000002" });
+    t.advance(HOUR);
+    expect((await runClearOut(t.deps, input)).ok).toBe(true);
+
+    let failing = true;
+    const listObjects = t.store.listObjects.bind(t.store);
+    t.store.listObjects = async (prefix) => {
+      if (prefix === "backups/" && failing) throw new Error("R2 down");
+      return listObjects(prefix);
+    };
+    t.advance(SETTLE_MS);
+    expect(await forgetBeforeClearOut(t.deps, await loadItems(t.deps, { fresh: true }))).toBe(1);
+    expect(await t.store.list("backups/")).toEqual(["backups/items-2026-12-06.json"]);
+    expect(await t.store.list("archive/")).toEqual(["archive/2026-11-13.json"]);
+    expect((await activityIn(t.store)).map((entry) => entry.action)).toEqual(["cleared_out"]);
+    expect(await t.store.list("devices/")).toEqual([]);
+    // Not done until nothing's left.
+    expect((await loadItems(t.deps, { fresh: true })).forgotten_through).toBeUndefined();
+
+    failing = false;
+    expect(await forgetBeforeClearOut(t.deps, await loadItems(t.deps, { fresh: true }))).toBe(0);
+    expect(await t.store.list("backups/")).toEqual([]);
+    expect(await t.store.list("archive/")).toEqual([]);
+    expect((await loadItems(t.deps, { fresh: true })).forgotten_through).toBeDefined();
+  });
+
+  it("forgets nothing before the first clear-out", async () => {
+    const t = testDeps();
+    await setUp(t);
+    await t.store.put("backups/items-2026-12-06.json", bytes("{}"));
+    expect(await forgetBeforeClearOut(t.deps, await loadItems(t.deps, { fresh: true }))).toBe(0);
+    expect(await t.store.list("backups/")).toEqual(["backups/items-2026-12-06.json"]);
   });
 
   it("says how many photos are left when deletions fail, and later admin pages delete them", async () => {
@@ -378,27 +437,42 @@ describe("running a clear-out", () => {
     expect(names).toHaveLength(8);
   });
 
-  it("the tidy-up deletes a failed run's pending archive after an hour, but names a finished run's", async () => {
+  it("admin pages keep forgetting the old list until it's done, and tidy at most every ten minutes unless it's the Clear out tab", async () => {
     const t = testDeps();
     await setUp(t);
-    // A run that failed before its reset left this behind.
-    await t.store.put(pendingArchiveKey("aaaaaaaaaaaaaaaa"), new TextEncoder().encode("{}"));
-    // A finished run whose archive never got its name, from an earlier clear-out still in the history.
-    const earlier = closeList(list(1, "2026-10-01T18:00:00Z"), { date: "2026-10-09", adminId: ADMIN, adminName: "Dana", run: "bbbbbbbbbbbbbbbb" }, new Date("2026-10-09T22:00:00Z"));
-    await t.store.put(pendingArchiveKey("bbbbbbbbbbbbbbbb"), new TextEncoder().encode(JSON.stringify(earlier.archive)));
-    await changeItems(t.deps, (file) => ({ value: { ...file, clear_outs: [earlier.summary] }, result: null }));
-    await tidyBucket(t.deps, { force: true });
-    expect((await t.store.list("archive/")).sort()).toEqual([archiveKey("2026-10-09"), pendingArchiveKey("aaaaaaaaaaaaaaaa")]);
-    t.advance(2 * HOUR);
+    const lists: string[] = [];
+    const listObjects = t.store.listObjects.bind(t.store);
+    t.store.listObjects = async (prefix) => {
+      lists.push(prefix);
+      return listObjects(prefix);
+    };
+    const sweeps = () => lists.filter((prefix) => prefix === "photos/").length;
+    expect((await runClearOut(t.deps, input)).ok).toBe(true);
+    // The run stopped before forgetting anything (the action does that after answering).
+    await t.store.put("backups/items-2026-12-07.json", bytes("{}"));
+
+    const before = sweeps();
     await tidyBucket(t.deps);
-    expect(await t.store.list("archive/")).toEqual([archiveKey("2026-10-09")]);
-    // At most every ten minutes per server, unless forced.
-    await t.store.put(pendingArchiveKey("cccccccccccccccc"), new TextEncoder().encode("{}"));
-    t.advance(2 * HOUR);
-    await tidyBucket(t.deps);
+    expect(sweeps()).toBe(before + 1);
+    expect(await t.store.list("backups/")).toEqual([]);
+    // A backup of the old list that a racing write saved a moment after the reset.
+    await t.store.put("backups/items-2026-12-06.json", bytes("{}"));
     t.advance(5 * 60 * 1000);
     await tidyBucket(t.deps);
-    expect(await t.store.list("archive/pending/")).toEqual([]);
+    expect(sweeps()).toBe(before + 1);
+    // The Clear out tab tidies every time.
+    await tidyBucket(t.deps, { force: true });
+    expect(sweeps()).toBe(before + 2);
+    expect(await t.store.list("backups/")).toEqual([]);
+    expect((await loadItems(t.deps, { fresh: true })).forgotten_through).toBeUndefined();
+
+    t.advance(SETTLE_MS);
+    await tidyBucket(t.deps);
+    expect((await loadItems(t.deps, { fresh: true })).forgotten_through).toBeDefined();
+    // From then on, tidying doesn't touch the log.
+    lists.length = 0;
+    await tidyBucket(t.deps, { force: true });
+    expect(lists).toEqual(["photos/"]);
   });
 
   it("two servers running it at once: one clears out, the other is told it's done", async () => {
@@ -408,7 +482,6 @@ describe("running a clear-out", () => {
     const b = testDeps({ store });
     const results = await Promise.all([runClearOut(a.deps, input), runClearOut(b.deps, input)]);
     expect(results.map((r) => (r.ok ? "ok" : r.reason)).sort()).toEqual(["done", "ok"]);
-    expect(await store.list("archive/")).toEqual([archiveKey("2026-12-11")]);
     expect((await loadItems(a.deps, { fresh: true })).clear_outs).toHaveLength(1);
   });
 
@@ -446,16 +519,6 @@ describe("CSVs", () => {
     expect(csv).not.toContain(PHONE_A);
     expect(csv).not.toContain(PHONE_B);
     expect(csv.split("\r\n")).toHaveLength(4);
-  });
-
-  it("says how each archived item ended", () => {
-    const closed = closeList(bin(), { date: "2026-12-11", adminId: ADMIN, adminName: "Dana", run: RUN }, new Date("2026-12-11T22:00:00Z"));
-    const rows = itemsCsv(closed.archive.items).split("\r\n").slice(1, 4);
-    expect(rows.map((row) => row.split(",")[1])).toEqual(["Donated", "Picked up", "Removed"]);
-    // Archived items carry the admin's phone ID (ended_by, updated_by) and the families': none reach the CSV.
-    const csv = itemsCsv(closed.archive.items);
-    for (const id of [PHONE_A, PHONE_B, ADMIN]) expect(csv).not.toContain(id);
-    expect(rows[2]).toContain("Not in the bin");
   });
 });
 
@@ -547,29 +610,23 @@ describe("the actions and downloads", () => {
     expect(response.status).toBe(403);
   });
 
-  it("clear out, say what happened, and refuse a second tap", async () => {
+  it("clear out, say what happened, forget the old list afterward, and refuse a second tap", async () => {
+    await t.store.put("backups/items-2026-12-07.json", bytes("{}"));
     expect(await clearOutAction("2026-12-11")).toEqual({
       ok: true,
-      message: "Cleared out: 1 item donated, 1 claim closed as picked up. All their photos are deleted.",
+      message: "All done! 1 item donated, 1 claim closed as picked up. Their photos are deleted.",
     });
+    await vi.waitFor(async () => expect(await t.store.list("backups/")).toEqual([]));
     expect(await clearOutAction("2026-12-11")).toEqual({ ok: false, message: "That clear-out has already been done." });
     expect(h.jar.has("lf_fresh")).toBe(true);
   });
 
-  it("download the current list and a past clear-out's items", async () => {
+  it("download the current list", async () => {
     const current = await itemsCsvRoute();
     expect(current.headers.get("content-type")).toBe("text/csv; charset=utf-8");
     expect(current.headers.get("content-disposition")).toBe('attachment; filename="lost-and-found-2026-12-07.csv"');
     expect(current.headers.get("cache-control")).toBe("private, no-store");
     expect((await current.text()).split("\r\n")).toHaveLength(5);
-
-    const route = (file: string) => archiveCsvRoute(new NextRequest(`http://localhost/admin/clear-out/${file}`), { params: Promise.resolve({ file }) });
-    expect((await route("2026-12-11.csv")).status).toBe(404);
-    await clearOutAction("2026-12-11");
-    const past = await route("2026-12-11.csv");
-    expect(past.status).toBe(200);
-    expect(await past.text()).toContain("L-0002,Picked up,");
-    expect((await route("../items.json")).status).toBe(404);
   });
 
   it("move, skip and put back a date, logging each", async () => {
@@ -609,7 +666,7 @@ describe("the actions and downloads", () => {
   it("save where the bin is", async () => {
     expect(await saveBinDescriptionAction({}, form({ bin: " in the gym lobby. " }))).toMatchObject({ saved: "Saved." });
     expect((await loadSettings(t.deps)).bin_description).toBe("in the gym lobby");
-    expect((await saveBinDescriptionAction({}, form({ bin: "" }))).error).toMatch(/Say where the bin is/);
+    expect((await saveBinDescriptionAction({}, form({ bin: "" }))).error).toMatch(/Tell families where the bin is/);
   });
 });
 

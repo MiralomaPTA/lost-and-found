@@ -113,7 +113,7 @@ describe("the upload queue", () => {
     await h.tick();
     h.answers.undoUpload = { ok: false, message: "Offline." };
     await h.queue.undo(REF(1));
-    expect(h.state(REF(1))).toMatchObject({ state: "failed", retryable: false, message: expect.stringMatching(/Couldn't undo/) });
+    expect(h.state(REF(1))).toMatchObject({ state: "failed", retryable: false, message: expect.stringMatching(/couldn't undo/) });
     h.answers.undoUpload = { ok: true };
     await h.queue.undo(REF(1));
     expect(h.state(REF(1)).state).toBe("undone");

@@ -20,8 +20,8 @@ It belongs with the PTA's other tools ([reimburse-me](https://github.com/Miralom
 - Anyone can add an item, and it shows on the grid right away.
 - Every mistake takes one tap to undo, by whoever made it or by an admin. Two exceptions: once the person who added an item leaves the add screen, only an admin can remove it; and the clear-out asks for confirmation, and admins run it only after the bin has been emptied.
 - With bulk add, anyone can photograph and tag most items in two taps and about 5 seconds, so a volunteer can do a full bin in one sitting. Adding one item from a photo already on the phone takes a few taps and a crop.
-- Clear-out is one tap, and afterward nothing from before it keeps a photo.
-- Zero added running cost, as with the other apps: Vercel Hobby, GitHub Actions, Cloudflare R2's free tier and the lostandfound@ account on the PTA's existing Google Workspace for Nonprofits. AI tagging, which would add a small cost, is a later phase.
+- Clear-out is one tap, and afterward nothing from before it is kept but the counts: no photos, no names.
+- Zero added running cost, as with the other apps: Vercel Hobby, GitHub Actions, Cloudflare R2's free tier and the Lost & Found account on the PTA's existing Google Workspace for Nonprofits. AI tagging, which would add a small cost, is a later phase.
 - Sized for about 75 new items a week, 300 on the list at peak, and every family at the school.
 
 **Non-goals (for now)**
@@ -36,7 +36,7 @@ It belongs with the PTA's other tools ([reimburse-me](https://github.com/Miralom
 - Any tag beyond type, color and *Has a name*: no notes, sizes, brands or dates for anyone to fill in.
 - Recording names. People adding items mark only whether an item has a name written on it, not what the name is. Families don't list their kids' names, and nothing is matched by name.
 - Accounts. Nobody signs in or gives an email address, admins included: admins use an admin code. *My items* lives on the phone they claimed with. Seeing claims across phones isn't worth an account.
-- Email from the app. It sends none: no sign-in links, no weekly digest, no clear-out reminders. People can still write to lostandfound@miralomasf.com with questions (section 8).
+- Email from the app. It sends none: no sign-in links, no weekly digest, no clear-out reminders. People can still write to the contact address with questions (section 8).
 - Families reporting something they lost ("blue rain jacket, size 8") and hearing when one turns up.
 - Valuables (phones, keys, wallets, glasses, medication). These stay with the office and aren't posted (open question 2).
 - Languages other than English.
@@ -77,7 +77,7 @@ There are no user lists. Each phone has its own small file, which also records w
 1. **Find.** Someone photographs an item from the bin and taps its color, which saves it. Volunteers use *Bulk add* to do the whole bin in one sitting; a parent who handed something in can use *Add one from a photo*. It appears at the top of the grid right away.
 2. **Claim.** A family taps *This is mine* on the item's card in the grid. The item leaves the grid for everyone and goes into that family's *My items*. A mistake takes one tap to undo.
 3. **Pick up.** The family takes it from the bin. The app doesn't record this.
-4. **Clear out.** On the second Friday of each month, volunteers donate whatever is in the bin and an admin taps *Clear out* on the admin page. Every item still on the list becomes *Donated*. Claimed items are assumed picked up, so they stay *Claimed* and are not counted as donated. All the photos are deleted.
+4. **Clear out.** On the second Friday of each month, volunteers donate whatever is in the bin and an admin taps *Clear out* on the admin page. Every item still on the list becomes *Donated*. Claimed items are assumed picked up, so they stay *Claimed* and are not counted as donated. The app keeps only the counts: the photos, names and items themselves are deleted.
 
 Each item has one status:
 
@@ -104,23 +104,23 @@ stateDiagram-v2
 - **Age** is worked out from the date the item was added, counted in days in Pacific time, and nobody types it in: "Today", "1 day", "6 days", then whole weeks ("1 week", "3 weeks"). It isn't stored; the page works it out from `added_at` each time it loads.
 - **Sort:** *Newest first* (the default) or *Oldest first*.
 - Filter by type and by color (a chip for each), by *Has a name*, and by *New this week*. *Has a name* shows only items with a name written on them, so a family that labels its things can check just those. There is no search box, because the filters cover every tag.
-- The header shows the next clear-out date. In the last 7 days before it, a banner says: "Everything still here on Fri, Dec 11 goes to donation." A family with open claims also sees "Pick up your 2 claimed items before then", because the whole bin is emptied on that day.
-- If a date passes without a clear-out, families aren't told they have until next month: the header says "Any day now" and the banner says "The Fri, Dec 11 clear-out hasn't happened yet. Everything still here goes to donation when it does", until an admin runs it.
-- **Item page:** the large photo with pinch-zoom, type, color, its age and the date it was added, *This is mine*, *Send to a friend* and *Fix tags* (section 5). *Send to a friend* is for someone who recognizes a friend's things: it opens the phone's share sheet with the photo and "Is this yours? It's in the Miraloma lost and found", plus a link to the item, which needs the school code to open. Where the share sheet can't take a photo, it copies the photo to paste; only if the photo can't be had is it the line and link. It goes as soon as the item is claimed. Swipe or arrows move to the next item in the current filter and sort. An item that has been claimed says "This item has been claimed. If it's yours, email the PTA"; one that was cleared out says "This item was donated on Dec 11." Either can be reached from an old link.
+- The header shows the next clear-out date. In the last 7 days before it, a banner says: "Everything still here on Fri, Dec 11 gets donated." A family with open claims also sees "Pick up your 2 claimed items before then", because the whole bin is emptied on that day.
+- If a date passes without a clear-out, families aren't told they have until next month: the header says "Any day now" and the banner says "The Fri, Dec 11 clear-out is running late. When it happens, everything still here gets donated", until an admin runs it.
+- **Item page:** the large photo with pinch-zoom, type, color, its age and the date it was added, *This is mine*, *Send to a friend* and *Fix tags* (section 5). *Send to a friend* is for someone who recognizes a friend's things: it opens the phone's share sheet with the photo and "Is this yours? It's in the Miraloma Lost & Found", plus a link to the item, which needs the school code to open. Where the share sheet can't take a photo, it copies the photo to paste; only if the photo can't be had is it the line and link. It goes as soon as the item is claimed. Swipe or arrows move to the next item in the current filter and sort. An item that has been claimed says "This item has been claimed. If it's yours, email [contact address]"; one that went at a clear-out says so, from an old link, though the app no longer knows what it was.
 - Thumbnails load as they scroll into view. About 300 items fits on one page.
 - The bottom bar has three tabs: *All items*, *Add* (section 4) and *My items* (section 3).
-- The footer of every page links to lostandfound@miralomasf.com for questions and concerns (section 8), to *How it works* (the help page) and to *Enter a new code*. That link opens the code screen (`/code`). The footer ends with "Made with ❤️ by the Miraloma PTA", linked to the PTA's page, https://www.miralomasf.com/pta.
+- The footer of every page links to the contact address for questions and concerns (section 8), to *How it works* (the help page) and to *Enter a new code*. That link opens the code screen (`/code`). The footer ends with "Made with ❤️ by the Miraloma PTA", linked to the PTA's own page (set with `PTA_URL`).
 
 ### 2. Claiming
 
 - **From the grid.** Every card has a *This is mine* button under the photo, so a family can claim without opening the item. Tapping the photo itself opens the item page, which has the same button.
 - **No confirmation step.** The claim takes effect at once, because undoing it is just as quick:
   - The card stays where it is, dimmed, showing "In My items" and an *Undo* button, so the grid doesn't shift under the family's thumb. It leaves the grid the next time the page loads.
-  - A bar at the bottom says where to go: "Pick it up from the lost-and-found bin on the lower level near the cafeteria." An admin sets the bin's description (open question 7).
+  - A bar at the bottom says where to go: "Pick it up from the Lost & Found bin on the lower level near the cafeteria." An admin sets the bin's description (open question 7).
   - *Undo* puts the item straight back on the list.
 - The first claim or add from a phone also asks for the name admins will see (see *Everyone* above). Later claims and adds don't ask again.
 - A family can also unclaim from *My items* at any time before the clear-out. The item goes back on the grid in its old place, by date added.
-- If someone else claimed it a moment earlier, the card says "Someone just claimed this. If it's yours, email the PTA," linking to lostandfound@miralomasf.com. The app saves a claim only if the item list hasn't changed since it was read (see *Safe writes*).
+- If someone else claimed it a moment earlier, the card says "Someone just claimed this. If it's yours, email [contact address]," with the address as a link. The app saves a claim only if the item list hasn't changed since it was read (see *Safe writes*).
 - There is no daily limit on claims.
 - Only admins see who claimed an item.
 
@@ -130,9 +130,8 @@ stateDiagram-v2
 - A list of the claims made from this phone, newest first. Each shows the thumbnail, type and color, the claim date and one of:
   - **Claimed**, with *Unclaim* and *It wasn't there* buttons.
   - **Not in the bin**, after the family tapped *It wasn't there*.
-  - **Put back by the PTA**, with the admin's note if there is one ("This belongs to another student.") and a link to email the PTA with questions.
-  - **Picked up**, for a claim from before the last clear-out, which the app assumes the family collected. *Unclaim* and *It wasn't there* are gone by then. It is shown without a photo, since the clear-out removes it.
-- Claims the family unclaimed themselves drop off the list.
+  - **Put back by the PTA**, with the admin's note if there is one ("This belongs to another student.") and "Questions? Email [contact address]", with the address as a link.
+- Claims the family unclaimed themselves drop off the list, and a clear-out takes the rest with it: the app assumes the family picked up what they claimed, and keeps no record of who claimed what.
 - **It wasn't there.** Items sometimes leave the bin without anyone claiming them in the app: a child spots their jacket and takes it. A family who claimed an item and couldn't find it taps *It wasn't there*, with an *Undo* bar afterward. The claim closes, and the item becomes *Removed* with the reason "not in the bin", so it stays off the grid for everyone. Admins see it under *Reported missing* (section 6) and can restore it if it turns up. Otherwise the monthly clear-out resets the list.
 
 ### 4. Adding items (anyone)
@@ -183,7 +182,7 @@ Each item gets three tags and nothing else: type, color, and whether it has a na
   - Photos keep no metadata, such as the location a camera-roll photo was taken: the browser redraws every photo, and the server drops any metadata a file still carries.
 - The date added and the phone that added it are recorded automatically, and the item's age comes from the date. Item IDs are sequential, e.g. L-0142. Admins see them; nobody else does.
 - The first add from a phone asks for the name admins will see, as the first claim does.
-- Once the person has left the add screen, they can ask for an item to be removed by emailing lostandfound@miralomasf.com. The add screens say so.
+- Once the person has left the add screen, they can ask for an item to be removed by emailing the contact address. The add screens say so.
 
 ### 5. Fixing tags (anyone)
 
@@ -200,22 +199,22 @@ The admin section has four tabs: *Items*, *Claims*, *Clear out* (section 7) and 
 - **Reported missing**, at the top of *Claims*, lists the items families marked *It wasn't there*, newest first, with the name the family gave and a short code for the phone. If an item is actually in the bin, *Restore* puts it back on the grid.
 - **Claims** lists recent claims, newest first. Each shows the item's thumbnail, the name the family gave, a short code for the phone (so two "Lee family" claims can be told apart), and when. *Undo claim* takes an optional note the family sees in *My items*, and the item goes back on the grid.
 - **Undo.** Removing an item, replacing a photo and undoing a claim each show an *Undo* bar for a few seconds afterward; it stays while the admin moves between admin pages. After that, a removed item can still be restored until the next clear-out. A replaced photo is kept while its *Undo* bar shows and deleted once the bar has gone, and at the latest ten minutes after the replacement: the next save of the list, or the next look at an admin page, deletes it, whatever happened to the admin's browser.
-- **Settings** has the school code, the admin code, where the bin is (it finishes "Pick it up from the lost-and-found bin …", shown with a preview), the totals with *Reset* (section 9), the types and colors lists, and *Download CSV* of the current list. An admin can add a type or color, rename one (the items on the list are renamed too, so they still match the filters), hide one (it's no longer offered when adding, fixing tags or filtering; items that have it keep it, and their other tags can still be fixed) and reorder them. At least one of each stays shown, and each list holds up to 40.
+- **Settings** has the school code, the admin code, where the bin is (it finishes "Pick it up from the Lost & Found bin …", shown with a preview), the totals with *Reset* (section 9), the types and colors lists, and *Download CSV* of the current list. An admin can add a type or color, rename one (the items on the list are renamed too, so they still match the filters), hide one (it's no longer offered when adding, fixing tags or filtering; items that have it keep it, and their other tags can still be fixed) and reorder them. At least one of each stays shown, and each list holds up to 40.
 - **CSVs** list each item's number, status, type, color, *Has a name*, when it was added and by whom (name and phone code), the claim that tells its story (the open or picked-up one, otherwise the latest), and when it was removed or donated. Like the admin pages, they show phone codes, never phone IDs. A cell a spreadsheet would run as a formula (a name typed as "=…") is written as text.
 - The activity log records every add, undone add, tag change, photo replacement, claim, unclaim, undo, removal, restore and clear-out, and every change on Settings and to the clear-out dates.
 
 ### 7. Clear-outs (admins)
 
 - **Due monthly, on the second Friday.** The app works out the dates itself, and the next one shows in the header. Nothing happens automatically on the date: a clear-out runs only when an admin taps *Clear out* on the admin section's *Clear out* tab.
-- **The Clear out tab** has the *Clear out* button and the next date, the coming dates with *Move* and *Skip* (for example when school is closed that Friday, or over the summer), and the past clear-outs with their counts and a CSV for each. *Move* takes a day from today on, within four weeks of the second Friday; *Put back* undoes a move or a skip. Each changed date says who changed it. A date that passed and was skipped stays in the list, so its skip can be put back.
+- **The Clear out tab** has the *Clear out* button and the next date, the coming dates with *Move* and *Skip* (for example when school is closed that Friday, or over the summer), and the past clear-outs with their counts. *Move* takes a day from today on, within four weeks of the second Friday; *Put back* undoes a move or a skip. Each changed date says who changed it. A date that passed and was skipped stays in the list, so its skip can be put back.
 - **Which date a clear-out counts for.** Tapping *Clear out* counts for the date due that week, or for one that passed without a clear-out. At any other time it's an extra clear-out: it counts for that day, and the next date stays on the calendar. After one runs early for a coming date, the next can run once that date has passed. Before the first clear-out ever, dates count from the day the oldest item still in the bin (available or claimed) was added, so a first clear-out that slips shows as overdue too, but a date from before anything was in the bin never does. Of several dates that passed, only the latest shows as overdue, since one clear-out covers them all.
-- On the day, volunteers bag up what is in the bin and donate it, then an admin taps *Clear out*. The confirmation gives the numbers: "This marks the 214 items still on the list as donated, closes 37 claims as picked up, and removes all their photos."
+- On the day, volunteers bag up what is in the bin and donate it, then an admin taps *Clear out*. The confirmation gives the numbers: "This marks the 214 items still on the list as donated, closes 37 claims as picked up, and deletes their photos and names, keeping only the counts."
 - A clear-out:
   - Marks every available item *Donated*.
   - Leaves claimed items *Claimed*: the app assumes the family picked them up, so they never count as donated. Their open claims close as *Picked up*.
   - Deletes from the bucket the photos and thumbnails of every item that is no longer available, removed items included, and any replaced photo still kept for *Undo*. It also deletes any photo file the list doesn't point at that is more than an hour old (a deletion that failed earlier); a newer one may belong to an add still on its way. A photo it can't delete is tried again after later admin pages open (at most every ten minutes per server, and every time on the *Clear out* tab), so nothing from before the clear-out keeps a photo for long.
-  - Writes an archive file for that clear-out, with every item it closed and the counts.
-  - Adds the list's items to the running totals (section 9).
+  - Keeps only the counts: a line in `items.json` with its date and how many items were donated, picked up and removed, and the running totals (section 9). It saves the empty list without the day's usual backup, since that would copy the list it's clearing.
+  - Then forgets the old list: it deletes the backups of `items.json` from before it, and the activity entries from before it about items, claims or a phone's name (the log never records the name itself). Entries about codes, settings, dates and totals stay. It also deletes the files of phones not used in a year. Each step goes ahead even if another fails. Admin pages run it again after they open (at most every ten minutes per server, and every time on the *Clear out* tab) until a run ten minutes or more after the clear-out finds nothing left, so a backup or log entry saved a moment after the reset goes too. `items.json` then records that the clear-out has been forgotten, and the runs stop until the next one.
 
   The list then starts empty, with a fresh `items.json`. Item numbers carry on from where they were.
 - There is no undo. The confirmation is the safeguard: it says "Only do this after the bin has been emptied", and a clear-out is never started by the app.
@@ -225,7 +224,7 @@ The admin section has four tabs: *Items*, *Claims*, *Clear out* (section 7) and 
 ### 8. Email and questions
 
 - The app sends no email. Admins use the admin code instead of sign-in links, and families get no reminders or digests.
-- **lostandfound@miralomasf.com** is the address for questions and concerns, instead of asking at the school office. The app links to it (`mailto:`) in the footer of every page, on the help page, in the claim-conflict message, on a claimed item's page, next to an admin's note in *My items*, and on the add screens for getting an item removed.
+- **The contact address** (`CONTACT_EMAIL`, the Lost & Found Workspace account) is for questions and concerns, instead of asking at the school office. The app links to it (`mailto:`) in the footer of every page, on the help page, in the claim-conflict message, on a claimed item's page, next to an admin's note in *My items*, and on the add screens for getting an item removed.
 - The admins read that inbox (open question 15). Someone who writes to it shares their email address only with whoever reads it; the app itself still stores none.
 
 ### 9. Totals
@@ -264,27 +263,26 @@ Not part of the MVP. It is described here so the MVP's data fits it.
 The same web app setup as asset-manager, but the data lives in a storage bucket instead of a Google Sheet and Drive folder:
 
 - **Web app:** Next.js on Vercel's free (Hobby) tier. TypeScript, Tailwind and zod; vitest for unit tests. GitHub Actions CI runs typecheck, lint and tests on every push.
-- **Hosting:** Vercel for the app and R2 for storage, rather than everything on Cloudflare. Running Next.js on Cloudflare Workers would probably need the $5-a-month paid plan to fit its size and CPU limits (check the current limits before revisiting this). A custom domain there would also mean moving miralomasf.com's DNS, Google Workspace mail records included, to Cloudflare, and it would be the one PTA app deployed differently. The server code avoids Vercel-only features and native modules, so a later move stays cheap.
+- **Hosting:** Vercel for the app and R2 for storage, rather than everything on Cloudflare. Running Next.js on Cloudflare Workers would probably need the $5-a-month paid plan to fit its size and CPU limits (check the current limits before revisiting this). A custom domain there would also mean moving the school domain's DNS, Google Workspace mail records included, to Cloudflare, and it would be the one PTA app deployed differently. The server code avoids Vercel-only features and native modules, so a later move stays cheap.
 - **Storage:** one Cloudflare R2 bucket holds everything: a few small JSON files with the item details, and the photos. The app uses R2's S3 interface (the AWS SDK's S3 client pointed at R2), so it could move to Amazon S3 later without code changes. R2 rather than S3 because R2's free tier doesn't expire and downloads are free.
 - **Adapters:** `STORAGE=local` keeps the same files under `./.data` for development. `STORAGE=r2` uses the bucket. A production build refuses to run with local storage.
 - **No email and no scheduled job:** admins use a code instead of emailed links, so unlike asset-manager and reimburse-me there is no Gmail API or service account. The clear-out is a button, so nothing runs on a timer.
-- **Phones:** a random ID in an HttpOnly cookie, plus a second cookie recording which school code was entered. Both are set by the server rather than by page scripts, because some browsers expire script-set cookies after a week, and each page visit renews them for another year. In production their names start with `__Host-`, so a page on another miralomasf.com subdomain can't plant one. A phone's own file is rewritten at most once a day to update `last_seen_at`. A phone is an admin while its file's `admin_code_at` matches `admin_code_changed_at` in `settings.json`. The cookie carries only the phone's random ID, so editing it can't make a phone an admin.
+- **Phones:** a random ID in an HttpOnly cookie, plus a second cookie recording which school code was entered. Both are set by the server rather than by page scripts, because some browsers expire script-set cookies after a week, and each page visit renews them for another year. In production their names start with `__Host-`, so a page on another subdomain of the school's domain can't plant one. A phone's own file is rewritten at most once a day to update `last_seen_at`. A phone is an admin while its file's `admin_code_at` matches `admin_code_changed_at` in `settings.json`. The cookie carries only the phone's random ID, so editing it can't make a phone an admin.
 - **Live camera:** bulk add uses the browser's camera API (`getUserMedia`) with the rear camera, and grabs a still frame from the video. It needs HTTPS, which Vercel provides. The phone's own camera app, through a file input, is the fallback.
 - **Auto-crop:** runs in the browser on a canvas before upload. It samples the color along the photo's edges, moves each edge inward until it reaches pixels that differ from that color, and adds a margin. It uses no model and costs nothing, and only the cropped photo is uploaded.
 - **Manual crop:** *Add one from a photo* draws the photo on a canvas with a square crop box over it. Pointer events move the box, and a pinch or a corner handle resizes it, kept inside the photo. Only the cropped photo is uploaded.
 
 ### Storage layout
 
-The bucket, "miraloma-pta-lost-and-found":
+The bucket (its name is set with `R2_BUCKET`):
 
 | Object | Holds | Written when |
 | --- | --- | --- |
-| `items.json` | Every item since the last clear-out, with its claims, plus the next item number, which clear-out the list started after, and one line per past clear-out (its date, who ran it, its counts), and the running totals (section 9). About 100 KB at peak | Any add, tag change, photo replacement, claim, unclaim, undo, removal or restore, with a safe write (below) |
+| `items.json` | Every item since the last clear-out, with its claims, plus the next item number, which clear-out the list started after, and one line per past clear-out (its date and counts), whether the last one's old list has been forgotten yet, and the running totals (section 9). About 100 KB at peak | Any add, tag change, photo replacement, claim, unclaim, undo, removal or restore, with a safe write (below) |
 | `devices/<id>.json` | One phone | The phone changes its name or enters the admin code, or once a day for `last_seen_at` |
 | `settings.json` | The school code, the admin code and other settings, the types and colors lists, and clear-out dates an admin moved or skipped | An admin changes something |
-| `activity/<date>/<time>-<id>.json` | One action | Every action, as a new file that is never rewritten |
-| `archive/<clear-out date>.json` | Every item that clear-out closed, without photos, and the counts | Once, by that clear-out: first as `archive/pending/<run>.json`, then under its date once the list has been reset, so a clear-out that stops partway loses nothing. Admin pages name a finished run's pending archive if it stopped before doing so, and delete one from a run that never reset the list |
-| `backups/items-<date>.json` | A copy of `items.json` as it was before that day's first write | The first write of each day |
+| `activity/<date>/<time>-<id>.json` | One action | Every action, as a new file that is never rewritten; ones about items, claims and names are deleted by the next clear-out |
+| `backups/items-<date>.json` | A copy of `items.json` as it was before that day's first write | The first write of each day; deleted by the next clear-out |
 | `photos/<random>.jpg`, `photos/<random>-thumb.jpg` | Each item's photo and thumbnail | An upload; deleted by the clear-out, or when an admin replaces the photo (once the *Undo* bar has gone) |
 
 | Record | Fields |
@@ -294,7 +292,7 @@ The bucket, "miraloma-pta-lost-and-found":
 | Phone, `devices/<id>.json` | id (random), name, created_at, last_seen_at, admin_code_at (the version of the admin code it entered, if any) |
 | `settings.json` | school_code, code_changed_at, admin_code, admin_code_changed_at, bin_description; types (name, sort, active); colors (name, swatch hex color, sort, active); clear-out changes (date, moved or skipped, moved_to, note) |
 | Activity entry | at, actor (a phone's ID), as_admin, action, item_id, claim_id, detail |
-| `archive/<date>.json` | done_at, done_by, donated_count, picked_up_count, and the closed items with their claims |
+| Past clear-out, in `items.json` | date, done_at, donated, picked_up, removed |
 
 - **Starting lists** (open question 6), written to `settings.json` on first use:
   - Types: Jacket, Shirt, Hoodie, Sweatshirt, Hat/Gloves, Shoes, Water bottle, Lunch box, Backpack, Toy & sports, Other.
@@ -308,11 +306,11 @@ The bucket, "miraloma-pta-lost-and-found":
   - A short in-memory cache (a few seconds, cleared on that server's own writes) smooths out bursts after a newsletter link. A phone that has just added an item reads the list fresh for a minute, so it sees what it added even if another server answers.
   - Filtering and sorting happen on the server. At about 300 items there is nothing to query.
   - R2's free tier includes 10 million reads a month, with no per-minute limit like Sheets'.
-- **My items** reads the phone's claims from `items.json` and from the last clear-out's archive, which is where *Picked up* claims come from. An old link to a cleared-out item is answered from the archives.
-- **Photos** are stored under random, unguessable names. The app serves them at `/photos/<name>` with headers that let Vercel's CDN and browsers keep each one for a day, so the bucket is read about once a day per photo, and a photo an admin removes or a clear-out deletes stops loading within a day. A replaced photo gets a new name, so the CDN never serves the old one for the item. If miralomasf.com's DNS ever moves to Cloudflare, the bucket's own public address could serve them instead.
-- **Backups and repairs.** Each day's first write leaves a dated copy of `items.json`, and every clear-out leaves its archive. To undo a bad write, an admin copies a backup over `items.json` in the Cloudflare dashboard.
-- **No hand editing.** JSON in a bucket isn't meant to be edited by hand. The admin section covers everything an admin needs to change: the school code, the admin code, the bin description, types and colors, and clear-out dates. It also offers *Download CSV* of the current list and of each clear-out's counts.
-- **Ownership:** code in the MiralomaPTA GitHub organization; the Vercel project and the Cloudflare account under lostandfound@miralomasf.com.
+- **My items** reads the phone's claims from `items.json`. An old link to an item that isn't on the list, with a number from before the last clear-out, says it went at a clear-out.
+- **Photos** are stored under random, unguessable names. The app serves them at `/photos/<name>` with headers that let Vercel's CDN and browsers keep each one for a day, so the bucket is read about once a day per photo, and a photo an admin removes or a clear-out deletes stops loading within a day. A replaced photo gets a new name, so the CDN never serves the old one for the item. If the school domain's DNS ever moves to Cloudflare, the bucket's own public address could serve them instead.
+- **Backups and repairs.** Each day's first write leaves a dated copy of `items.json`, kept until the next clear-out. To undo a bad write, an admin copies a backup over `items.json` in the Cloudflare dashboard.
+- **No hand editing.** JSON in a bucket isn't meant to be edited by hand. The admin section covers everything an admin needs to change: the school code, the admin code, the bin description, types and colors, and clear-out dates. It also offers *Download CSV* of the current list.
+- **Ownership:** code in the MiralomaPTA GitHub organization; the Vercel project and the Cloudflare account under the Lost & Found Workspace account.
 
 ### Screens
 
@@ -326,7 +324,7 @@ The bucket, "miraloma-pta-lost-and-found":
 | `/add/photo` | Add one item from a photo, with a crop box |
 | `/admin/items`, `/admin/items/[id]` | Admin: every item by status; fix tags, replace the photo, remove, restore |
 | `/admin/claims` | Admin: reported missing and recent claims; restore, undo |
-| `/admin/clear-out` | Admin: *Clear out*, coming dates (move, skip), past clear-outs and their CSVs |
+| `/admin/clear-out` | Admin: *Clear out*, coming dates (move, skip), past clear-outs and their counts |
 | `/admin/settings` | Admin: the school code, the admin code, the bin description, types and colors, CSV of the current list, and *Leave admin* |
 | `/photos/[name]` | A photo or thumbnail, cached by Vercel's CDN |
 | `/code` | The code screen, for any phone: *Enter a new code* in the footer. It takes either code. `/admin-code` redirects here |
@@ -334,7 +332,7 @@ The bucket, "miraloma-pta-lost-and-found":
 
 ## Data, privacy and retention
 
-- **What we store:** the name each phone gives when claiming, adding or becoming an admin, a random ID for each phone, which phones hold the admin code, item photos, and who added, retagged and claimed what. The app stores no email addresses; someone who writes to lostandfound@ shares theirs only with whoever reads that inbox.
+- **What we store:** the name each phone gives when claiming, adding or becoming an admin, a random ID for each phone, which phones hold the admin code, item photos, and who added, retagged and claimed what. The app stores no email addresses; someone who writes to the contact address shares theirs only with whoever reads that inbox.
 - **Who sees what:**
   - Anyone with the school code sees the photos of items on the list, with their type and color. The code keeps out strangers and search engines, but every family has it and it's printed at the bin, so it is a light fence, not a lock. Photo addresses are random and can't be guessed, but anyone who is given one can open it.
   - Who added, retagged and claimed what: admins.
@@ -342,17 +340,18 @@ The bucket, "miraloma-pta-lost-and-found":
   - A photo can show a child's name written on a label, and anyone with the code can see it. The add screens ask people to turn labels away from the camera or crop them out. *Send to a friend* sends a photo outside the app, as a screenshot already could.
   - Anyone with the code can post a photo, and it shows right away. Admins remove anything that shouldn't be there, and the activity log shows which phone added it.
   - Some apps keep a shared photo but drop the text that goes with it (WhatsApp and Instagram on iPhone, for example), so a friend can get the photo of an item without the line saying where it is.
-- **Where:** the R2 bucket, in a Cloudflare account owned by lostandfound@miralomasf.com. Admins see the data through the admin section and its CSV downloads.
-- **Retention:** each clear-out deletes the photos of everything that has left the list. The clear-out's archive keeps the rest of each item (type, color, dates) for counts. A clear-out also deletes the files of phones not seen in a year. A phone stays an admin until the admin code changes.
+- **Where:** the R2 bucket, in a Cloudflare account owned by the Lost & Found Workspace account. Admins see the data through the admin section and its CSV downloads.
+- **Retention:** each clear-out keeps only the counts of what was on the list. It deletes the photos, the items and their claims (with the names given), the backups from before it, and the activity entries about items, claims and names. A clear-out also deletes the file of any phone not used in a year, which is where its name is kept. Admins' names on moved or skipped clear-out dates stay in `settings.json`. A phone stays an admin until the admin code changes.
+- **No undo for a clear-out, even by hand:** its own write leaves no backup and the earlier backups are deleted, so a clear-out run by mistake can't be restored from the bucket.
 
 ## Rollout plan
 
 1. **Phase 0: Setup.**
-   - Create lostandfound@miralomasf.com, to own the Cloudflare and Vercel accounts and to receive questions and concerns. Forward its mail to the admins, or give them access to the inbox (open question 15).
-   - As lostandfound@, create a Cloudflare account, an R2 bucket, and an API token that can reach only that bucket. The app creates its files on first use.
+   - Create the Lost & Found Workspace account, to own the Cloudflare and Vercel accounts and to receive questions and concerns. Forward its mail to the admins, or give them access to the inbox (open question 15).
+   - As the Lost & Found account, create a Cloudflare account, an R2 bucket, and an API token that can reach only that bucket. The app creates its files on first use.
    - Check safe writes before building on them. A short script writes an object, changes it, then tries a write with the old ETag (`If-Match`) and confirms that R2 refuses it. If R2's S3 interface doesn't honor `If-Match`, writes to `items.json` and `settings.json` go through a small Cloudflare Worker that uses R2's own conditional write (`onlyIf`). That Worker fits the free plan, and the rest of the design stays the same. **Done Nov 20, 2026: every check passed (`npm run check:r2`), so the Worker isn't needed.**
    - Put the first admin code in an environment variable. The app copies it to `settings.json` on first use, and admins can change it from Settings.
-   - Create the Vercel project, add the GitHub repository secrets and the R2 credentials, and add the DNS record for lost.miralomasf.com.
+   - Create the Vercel project, add the GitHub repository secrets and the R2 credentials, and add the DNS record for the app's hostname.
    - Set up a photo spot by the bin with good light and a plain backdrop (open question 11).
    - Pick the first school code and put it on a sign at the bin. Give the admin code to the admins only.
 2. **Phase 1: MVP.** **Everything but the pilot was built by Nov 21, 2026.**
@@ -384,7 +383,7 @@ Success measures: the share of items claimed before each clear-out, items donate
 | Who can browse, claim and add | Anyone with the school code. No sign-in or account; the phone is remembered |
 | Admin access | An admin code shared only with admins, typed in the same box as the school code or from *Enter a new code* in the footer. A phone stays an admin until the code changes, and changing it is the only way to take access away |
 | Users list | None. Each phone has its own small file, which records whether it holds the current admin code |
-| Storage | One Cloudflare R2 bucket: JSON files for the item details and settings, plus the photos. No Sheet or Drive. Safe writes using R2's version check; daily backups; an archive per clear-out |
+| Storage | One Cloudflare R2 bucket: JSON files for the item details and settings, plus the photos. No Sheet or Drive. Safe writes using R2's version check; daily backups, kept until the next clear-out |
 | Claims | One tap on the card in the grid, no confirmation, on the honor system, no daily limit. *Undo* on the card, unclaim from *My items*, and admins can undo any claim |
 | Adding items | Anyone, two ways: *Bulk add* from the live camera, or *Add one from a photo* already on the phone. Items show right away, with no approval |
 | Changing items | Fixing tags: anyone. Replacing a photo, removing and restoring: admins. The adder can undo an add until they leave the add screen |
@@ -399,12 +398,12 @@ Success measures: the share of items claimed before each clear-out, items donate
 | Cropping | Bulk add: a square frame on the camera, then a trim of the plain backdrop, in the browser and free; *Full photo* undoes it. *Add one from a photo*: the trim places a crop box the person drags and pinches |
 | AI | Not in the MVP; Phase 2, with the fields laid out for it now |
 | Names | A *Has a name* tag that families can filter by. The name itself isn't recorded; no kids' names in profiles, no matching |
-| Email | The app sends none. Questions and concerns go to lostandfound@miralomasf.com, which the admins read |
+| Email | The app sends none. Questions and concerns go to the contact address, which the admins read |
 | Abuse | The school code only. A high-trust setting: no daily limits and no blocking. Admins undo claims and remove items, and the activity log shows which phone did what |
 | Unclaimed items | Donated at the monthly clear-out, on the second Friday of each month. Admins can move or skip a date |
-| Clear-out | Items still on the list are donated. Claimed items are assumed picked up: they stay *Claimed* and their claims close as *Picked up*. All photos are deleted. Run only by an admin tapping *Clear out* in the admin section after the bin has been emptied, with a confirmation and no undo; never automatic |
-| Workspace account | A new account, lostandfound@miralomasf.com, that owns the Cloudflare and Vercel accounts and is the contact address for questions and concerns. The app sends nothing from it |
-| Hostname | lost.miralomasf.com |
+| Clear-out | Items still on the list are donated. Claimed items are assumed picked up: they stay *Claimed* and their claims close as *Picked up*. Only the counts are kept. Run only by an admin tapping *Clear out* in the admin section after the bin has been emptied, with a confirmation and no undo; never automatic |
+| Workspace account | A new Lost & Found account on the PTA's Google Workspace that owns the Cloudflare and Vercel accounts and is the contact address for questions and concerns. The app sends nothing from it |
+| Hostname | A subdomain of the PTA's domain, like lost.example.org |
 | Languages | English only |
 | Hosting | Vercel Hobby for the app, Cloudflare R2 for photos and JSON; code in the MiralomaPTA GitHub organization. Everything on Cloudflare was considered and set aside for now (see *Hosting*) |
 | Budget | Zero added cost |
@@ -416,18 +415,18 @@ Each has a proposed default, and the build follows the default unless it is chan
 1. **How long a phone stays in.** Default: a year, or until an admin changes the code. A phone stays an admin until the admin code changes.
 2. **Valuables.** Default: phones, keys, wallets, glasses and medication stay with the office and aren't posted.
 3. **Limits.** Default: after 5 wrong codes in a row, school or admin, a one-minute wait. No limits on claims or adds.
-4. **Retention.** Default: each clear-out deletes the photos of everything off the list, and keeps the rest of each row.
+4. **Retention.** **Answered: counts only.** Each clear-out keeps how many items were donated, picked up and removed, and nothing else: no photos, items or names.
 5. **Who gets the admin code.** Admins now do everything helpers used to besides adding. Default: the PTA's lost-and-found leads and the school office staff, so someone on site can undo a claim or restore an item.
 6. **Starting types and colors.** Default: the lists under *Storage layout*.
 7. **Where the bin is.** The text shown when claiming. **Answered: "on the lower level near the cafeteria".** Admins change it on Settings; new buckets start with "by the main office".
 8. **Sizing.** Default: about 75 new items a week and 300 on the list at peak. Is that close?
 9. **The school code.** Default: a short word that is easy to type, printed in the Dragon Digest and on a sign at the bin, and changed at the start of each school year.
-10. **Who creates lostandfound@miralomasf.com and adds the DNS record?**
+10. **Who creates the Lost & Found Workspace account and adds the DNS record?**
 11. **Backdrop for the photo spot.** Default: a solid lime-green poster board or mat, a color kids' things rarely come in. Items the same color as the backdrop keep the square photo.
 12. **Bulk add on small phones.** With 11 types and 15 colors, the bulk add screen fills an 844 px-tall phone with no room to spare, and admins can add more of either. Default: the type chips scroll sideways in one row when they don't fit, and the colors list stays at 16 or fewer.
 13. **Adding something that isn't in the bin yet.** **Answered: no warning.** Telling people to add only what's in the bin would put the idea of adding other things in their heads, so the add screens don't mention it. There's no checkbox or other confirmation either.
 14. **The admin code.** The app requires at least three words of three or more letters (15+ characters). Default: three random words. Admins see it on Settings, and it changes whenever someone who has it steps down and at the start of each school year.
-15. **Who reads lostandfound@.** Default: its mail forwards to everyone who has the admin code, and whoever replies first handles it. The forwarding list is updated whenever the admin code changes.
+15. **Who reads the contact address.** Default: its mail forwards to everyone who has the admin code, and whoever replies first handles it. The forwarding list is updated whenever the admin code changes.
 
 ## Changes since v0.2
 
@@ -436,12 +435,12 @@ Each has a proposed default, and the build follows the default unless it is chan
 - **Anyone can add items.** *Add* in the bottom bar offers *Bulk add* (the old helper add screen, now without the camera-roll option) and *Add one from a photo*. Items show right away, with no approval. The first add asks for the same name as the first claim, and each item records the phone and name that added it.
 - **Crop by hand for single adds.** The backdrop trim places a square crop box, and the person drags and pinches it before saving.
 - **Anyone can fix tags** from the item page. Replacing a photo, removing and restoring are admin-only. The adder can undo their own add until they leave the add screen.
-- **Admins take over helpers' other jobs:** the items page, undoing claims and *Reported missing*. Questions and concerns go to lostandfound@miralomasf.com instead of the school office. The app links to it in the footer, the claim-conflict message, a claimed item's page, admins' notes in *My items* and the add screens.
+- **Admins take over helpers' other jobs:** the items page, undoing claims and *Reported missing*. Questions and concerns go to the contact address instead of the school office. The app links to it in the footer, the claim-conflict message, a claimed item's page, admins' notes in *My items* and the add screens.
 - **Clear-out moves to the admin section,** in its own *Clear out* tab with the coming dates (move, skip) and past clear-outs and their CSVs. The admin section's tabs are *Items*, *Claims*, *Clear out* and *Settings*.
 - **No claim limit and no blocking.** The school is treated as a high-trust setting. Gone: the 10-a-day claim limit, *Block this phone*, blocked phones on the admin page, the phone's status and blocked fields, and `claims_per_day` in `settings.json`.
 - **Screens.** `/manage`, `/claims` and `/admin` become `/admin/items`, `/admin/claims`, `/admin/clear-out` and `/admin/settings`. `/add` becomes a chooser, with `/add/bulk` and `/add/photo`. `/auth/*` becomes `/admin-code`.
 - **Thumbnails made in the browser** instead of with sharp on the server, so the server code isn't tied to Vercel. The hosting choice, and why moving everything to Cloudflare was set aside, are now written down under *Hosting*. Phase 0 gains a check that R2 refuses out-of-date writes, with a fallback if it doesn't.
-- **New open questions:** who gets the admin code (5), bulk add on small phones (12), adding something that isn't in the bin yet (13), the admin code itself (14), and who reads lostandfound@ (15). Open question 3 drops the claim limit and the sign-in link limit.
+- **New open questions:** who gets the admin code (5), bulk add on small phones (12), adding something that isn't in the bin yet (13), the admin code itself (14), and who reads the contact address (15). Open question 3 drops the claim limit and the sign-in link limit.
 
 ## Changes since v0.1
 

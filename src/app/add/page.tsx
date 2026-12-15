@@ -24,7 +24,7 @@ export default async function AddPage() {
       <Choice
         href="/add/bulk"
         title="Bulk add"
-        text="At the bin with a pile of things? Photograph them one after another: shutter, then color."
+        text="At the bin with a big pile? Snap them one after another. Take the photo, then tap the color."
         dark
         icon={
           <>
@@ -36,7 +36,7 @@ export default async function AddPage() {
       <Choice
         href="/add/photo"
         title="Add one from a photo"
-        text="Already took a photo of something you handed in? Pick it, crop it, tag it."
+        text="Already took a photo of something you turned in? Pick it, crop it and tag it."
         icon={
           <>
             <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -51,10 +51,10 @@ export default async function AddPage() {
           Before you start
         </h2>
         <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-body">
-          <li>For privacy, turn name labels away from the camera, or crop them out.</li>
-          <li>Phones, keys, wallets, glasses and medication go to the office, not here.</li>
+          <li>Please keep name labels out of the photo. Turn them away, or crop them out.</li>
+          <li>Phones, keys, wallets, glasses and medicine go to the office, not here.</li>
           <li>
-            Made a mistake? In bulk add you can undo it until you leave. After adding one from a photo, you can undo it until you pick the next photo or leave. After that, anyone can fix the tags. To have it removed, email{" "}
+            Made a mistake? In bulk add, you can undo it until you leave. After adding one from a photo, you can undo it until you pick another photo or leave. After that, anyone can fix the tags. To have it taken down, email{" "}
             <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>.
           </li>
         </ul>

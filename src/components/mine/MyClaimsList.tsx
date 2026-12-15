@@ -8,7 +8,7 @@ import { forgetClaimHere } from "@/components/claims/ClaimsProvider";
 import { forgetGridOrigin } from "@/components/nav-origin";
 import type { MyClaimState, MyClaimView } from "@/server/views";
 
-const OFFLINE = "Couldn't reach the lost and found. Check the connection and try again.";
+const OFFLINE = "We couldn't reach the Lost & Found. Check your connection and try again.";
 const BAR_MS = 10_000;
 
 const BADGES: Record<MyClaimState, { text: string; className: string }> = {
@@ -161,9 +161,12 @@ export function MyClaimsList({ rows, contactEmail }: { rows: MyClaimView[]; cont
                 {(row.state === "put back" || row.state === "removed") && (
                   <>
                     {row.note && <p className="text-sm text-body">“{row.note}”</p>}
-                    <a href={`mailto:${contactEmail}`} className="text-sm font-bold">
-                      Questions? Email the PTA
-                    </a>
+                    <p className="text-sm">
+                      Questions? Email{" "}
+                      <a href={`mailto:${contactEmail}`} className="font-bold">
+                        {contactEmail}
+                      </a>
+                    </p>
                   </>
                 )}
                 {problem && problem.claimId === row.claimId && (

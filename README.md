@@ -35,29 +35,30 @@ Copy `.env.example` to `.env.local`.
 
 | Variable | Purpose |
 | --- | --- |
-| `APP_URL` | Public base URL, e.g. `https://lost.miralomasf.com` |
+| `APP_URL` | Public base URL, e.g. `https://lost.example.org` |
 | `STORAGE` | `local` (default) or `r2` |
-| `CONTACT_EMAIL` | The address shown for questions; defaults to `lostandfound@miralomasf.com` |
+| `CONTACT_EMAIL` | The address shown for questions and concerns. Required in production, where a build without it fails. Development defaults to `lostandfound@example.org` |
+| `PTA_URL` | The PTA's own page, linked from the footer's "Made with ❤️ by the Miraloma PTA". Without it, the footer has no link |
 | `INITIAL_ADMIN_CODE` | The first admin code: at least three words of three or more letters, 15+ characters (three random words work well). Copied into `settings.json` when it has no admin code, so it can be set after the first deploy. After that, admins change it on Settings and this is ignored. Development with local storage defaults to `local admin code` |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | The Cloudflare account and the bucket-only API token |
-| `R2_BUCKET` | Defaults to `miraloma-pta-lost-and-found` |
+| `R2_BUCKET` | The bucket's name. Required with `STORAGE=r2`, and a production build without it fails |
 | `ALLOW_LOCAL_STORAGE_IN_PRODUCTION` | `1` only to try a production build on a laptop with `STORAGE=local` |
 
 ## Phase 0: setup
 
 One-time steps, mostly in other people's dashboards. The spec's *Rollout plan* has the reasons.
 
-1. **Workspace account.** The PTA's Google Workspace super admin creates **lostandfound@miralomasf.com**. It owns the Cloudflare and Vercel accounts and receives questions from families, so forward its mail to the admins (spec open question 15).
-2. **Cloudflare, as lostandfound@.**
+1. **Workspace account.** The PTA's Google Workspace super admin creates a **Lost & Found account**. It owns the Cloudflare and Vercel accounts and receives questions from families, so forward its mail to the admins (spec open question 15).
+2. **Cloudflare, as the Lost & Found account.**
    - Create the account and turn on R2. Cloudflare may ask for a payment method even for the free tier.
-   - Create a bucket named `miraloma-pta-lost-and-found` (automatic location).
+   - Create a bucket (automatic location). Its name goes in `R2_BUCKET`.
    - Create an R2 API token with **Object Read & Write**, applied to **that bucket only**. Note the Access Key ID, the Secret Access Key and the account ID.
 3. **Check safe writes.** Put the three R2 values in `.env.local` and run `npm run check:r2`. It writes, changes and races one scratch file under `_checks/`, deletes it, and prints PASS or FAIL for each step. Every line should say PASS. If the line "Refuses a write with an out-of-date version tag" fails, stop and decide on the fallback in the spec (a small Cloudflare Worker for `items.json` and `settings.json` writes) before Phase 1 builds on it. **Done Nov 20, 2026: every check passed.**
-4. **Vercel, as lostandfound@.**
+4. **Vercel, as the Lost & Found account.**
    - Create a Hobby account and import `MiralomaPTA/lost-and-found`. An owner of the MiralomaPTA GitHub organization may need to approve Vercel's GitHub app.
-   - Set `STORAGE=r2`, the four `R2_*` values, `APP_URL=https://lost.miralomasf.com`, `CONTACT_EMAIL` and `INITIAL_ADMIN_CODE`.
-   - Add the domain `lost.miralomasf.com`, then add the CNAME record Vercel shows wherever miralomasf.com's DNS is managed.
-   - **Done Nov 21, 2026: the site is live at https://lost.miralomasf.com.**
+   - Set `STORAGE=r2`, the four `R2_*` values, `APP_URL` (the site's address), `CONTACT_EMAIL` (the Lost & Found account's address), `PTA_URL` and `INITIAL_ADMIN_CODE`.
+   - Add the site's domain, then add the CNAME record Vercel shows wherever the PTA's DNS is managed.
+   - **Done Nov 21, 2026: the site is live.**
 5. **Codes.** Pick the first school code (a short word for the Dragon Digest and the sign at the bin) and the first admin code (three random words, for admins only; the app refuses anything shorter than three words of three or more letters). The admin code goes in `INITIAL_ADMIN_CODE`. Then open the site, type the admin code in the code box, and set the school code on Settings; until then only admins can get in. **Done Nov 21, 2026.**
 6. **Photo spot.** Set up a spot by the bin with good light and a plain lime-green poster board as the backdrop (spec open question 11).
 
@@ -77,6 +78,7 @@ Once Phase 0 is done and `main` is deployed:
 
 The admin section covers everything day to day. For anything it can't fix, the bucket holds:
 
-- `backups/items-<date>.json`: `items.json` as it was before each day's first change. To undo a bad write, copy the right backup over `items.json` in the Cloudflare dashboard (R2, then the bucket).
-- `activity/<date>/`: one file per action, with the ID of the phone that did it. `devices/<id>.json` has that phone's name.
-- `archive/<date>.json`: everything each clear-out closed, also downloadable as a CSV from the *Clear out* tab.
+- `backups/items-<date>.json`: `items.json` as it was before each day's first change, until the next clear-out deletes it. To undo a bad write, copy the right backup over `items.json` in the Cloudflare dashboard (R2, then the bucket).
+- `activity/<date>/`: one file per action, with the ID of the phone that did it. `devices/<id>.json` has that phone's name. A clear-out deletes the entries from before it about items, claims and names.
+
+A clear-out keeps only its counts, in `items.json`: there is no record of what was on the list before it. Nor can a backup undo one: its own write leaves none, and it deletes the earlier ones.

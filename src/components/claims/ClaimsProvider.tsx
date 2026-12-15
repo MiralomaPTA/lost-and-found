@@ -56,7 +56,7 @@ export function forgetClaimHere(itemId: string): void {
   claimedHere.delete(itemId);
 }
 
-const OFFLINE = "Couldn't reach the lost and found. Check the connection and try again.";
+const OFFLINE = "We couldn't reach the Lost & Found. Check your connection and try again.";
 const TOAST_MS = 10_000;
 
 export function ClaimsProvider({
@@ -75,7 +75,7 @@ export function ClaimsProvider({
   initialMine?: Record<string, string>;
   /** Items the server just said are available, which overrules what this page remembers. */
   available?: string[];
-  /** Finishes "Pick it up from the lost-and-found bin …". */
+  /** Finishes "Pick it up from the Lost & Found bin …". */
   bin: string;
   contactEmail: string;
   children: ReactNode;
@@ -136,7 +136,7 @@ export function ClaimsProvider({
         rememberNamed();
         set(target.id, { kind: "mine", claimId: result.claimId });
         setToast((n) => n + 1);
-        announce(`${target.label} is in My items. Pick it up from the lost-and-found bin ${bin}.`);
+        announce(`${target.label} is in My items. Pick it up from the Lost & Found bin ${bin}.`);
         return null;
       }
       // The name may have been saved even though the claim didn't go through.
@@ -149,7 +149,7 @@ export function ClaimsProvider({
           return result.message;
         case "taken":
           set(target.id, { kind: "taken" });
-          announce(`Someone just claimed the ${target.label.toLowerCase()}. If it's yours, email the PTA.`);
+          announce(`Someone just claimed the ${target.label.toLowerCase()}. If it's yours, email ${contactEmail}.`);
           return null;
         case "gone":
           set(target.id, { kind: "gone", message: result.message });
@@ -161,7 +161,7 @@ export function ClaimsProvider({
           return result.message;
       }
     },
-    [set, announce, rememberNamed, bin],
+    [set, announce, rememberNamed, bin, contactEmail],
   );
 
   const claim = useCallback(
@@ -345,7 +345,7 @@ function PickupToast({ bin, onClose, onPause }: { bin: string; onClose: () => vo
         <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" />
         <circle cx="12" cy="9" r="2.5" />
       </svg>
-      <span className="flex-1 text-sm leading-snug">Pick it up from the lost-and-found bin {bin}.</span>
+      <span className="flex-1 text-sm leading-snug">Pick it up from the Lost & Found bin {bin}.</span>
       <button type="button" onClick={onClose} aria-label="Dismiss" className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center text-white">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M6 6l12 12M18 6L6 18" />

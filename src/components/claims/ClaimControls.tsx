@@ -88,9 +88,9 @@ export function ClaimControls({ target, size }: { target: ClaimTarget; size: "ca
     >
       {state.kind === "taken" ? (
         <>
-          Someone just claimed this. If it&apos;s yours,{" "}
+          Someone just claimed this. If it&apos;s yours, email{" "}
           <a href={`mailto:${contactEmail}`} className="text-[#8A2A12] underline">
-            email the PTA
+            {contactEmail}
           </a>
           .
         </>

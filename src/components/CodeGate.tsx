@@ -19,15 +19,15 @@ export function CodeGate({ isOpen, next }: { isOpen: boolean; next?: string }) {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-7">
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-[30px] leading-[1.12] font-extrabold tracking-tight">Look through the lost-and-found bin from home</h1>
+        <h1 className="text-[30px] leading-[1.12] font-extrabold tracking-tight">Look through the Lost & Found bin from home</h1>
         <p className="text-base leading-relaxed text-muted">
-          Everything that lands in the bin gets photographed and posted here. If something is yours, tap it and pick it up. Found something? Add it.
+          Every item in the bin gets a photo here. See something of yours? Claim it, then grab it from the bin. Found something? Add it.
         </p>
       </div>
       {isOpen && <CurrentTotalsTiles />}
       {!isOpen && (
         <p role="status" className="notice bg-warn-soft text-warn">
-          The lost and found isn&apos;t open yet. The Dragon Digest will say when it is.
+          The Lost & Found isn&apos;t open yet. Watch the Dragon Digest to hear when it is.
         </p>
       )}
       <ol className="flex flex-col gap-3">
