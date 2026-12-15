@@ -106,7 +106,7 @@ stateDiagram-v2
 - Filter by type and by color (a chip for each), by *Has a name*, and by *New this week*. *Has a name* shows only items with a name written on them, so a family that labels its things can check just those. There is no search box, because the filters cover every tag.
 - The header shows the next clear-out date. In the last 7 days before it, a banner says: "Everything still here on Fri, Dec 11 gets donated." A family with open claims also sees "Pick up your 2 claimed items before then", because the whole bin is emptied on that day.
 - If a date passes without a clear-out, families aren't told they have until next month: the header says "Any day now" and the banner says "The Fri, Dec 11 clear-out is running late. When it happens, everything still here gets donated", until an admin runs it.
-- **Item page:** the large photo with pinch-zoom, type, color, its age and the date it was added, *This is mine*, *Send to a friend* and *Fix tags* (section 5). *Send to a friend* is for someone who recognizes a friend's things: it opens the phone's share sheet with the photo and "Is this yours? It's in the Miraloma Lost & Found", plus a link to the item, which needs the school code to open. Where the share sheet can't take a photo, it copies the photo to paste; only if the photo can't be had is it the line and link. It goes as soon as the item is claimed. Swipe or arrows move to the next item in the current filter and sort. An item that has been claimed says "This item has been claimed. If it's yours, email the PTA"; one that went at a clear-out says so, from an old link, though the app no longer knows what it was.
+- **Item page:** the large photo with pinch-zoom, type, color, its age and the date it was added, *This is mine*, *Send to a friend* and *Fix tags* (section 5). *Send to a friend* is for someone who recognizes a friend's things: it opens the phone's share sheet with the photo and "Is this yours? It's in the Miraloma Lost & Found", plus a link to the item, which needs the school code to open. Where the share sheet can't take a photo, it copies the photo to paste; only if the photo can't be had is it the line and link. It goes as soon as the item is claimed. Swipe or arrows move to the next item in the current filter and sort. An item that has been claimed says "This item has been claimed. If it's yours, email lostandfound@miralomasf.com"; one that went at a clear-out says so, from an old link, though the app no longer knows what it was.
 - Thumbnails load as they scroll into view. About 300 items fits on one page.
 - The bottom bar has three tabs: *All items*, *Add* (section 4) and *My items* (section 3).
 - The footer of every page links to lostandfound@miralomasf.com for questions and concerns (section 8), to *How it works* (the help page) and to *Enter a new code*. That link opens the code screen (`/code`). The footer ends with "Made with ❤️ by the Miraloma PTA", linked to the PTA's page, https://www.miralomasf.com/pta.
@@ -120,7 +120,7 @@ stateDiagram-v2
   - *Undo* puts the item straight back on the list.
 - The first claim or add from a phone also asks for the name admins will see (see *Everyone* above). Later claims and adds don't ask again.
 - A family can also unclaim from *My items* at any time before the clear-out. The item goes back on the grid in its old place, by date added.
-- If someone else claimed it a moment earlier, the card says "Someone just claimed this. If it's yours, email the PTA," linking to lostandfound@miralomasf.com. The app saves a claim only if the item list hasn't changed since it was read (see *Safe writes*).
+- If someone else claimed it a moment earlier, the card says "Someone just claimed this. If it's yours, email lostandfound@miralomasf.com," with the address as a link. The app saves a claim only if the item list hasn't changed since it was read (see *Safe writes*).
 - There is no daily limit on claims.
 - Only admins see who claimed an item.
 
@@ -130,7 +130,7 @@ stateDiagram-v2
 - A list of the claims made from this phone, newest first. Each shows the thumbnail, type and color, the claim date and one of:
   - **Claimed**, with *Unclaim* and *It wasn't there* buttons.
   - **Not in the bin**, after the family tapped *It wasn't there*.
-  - **Put back by the PTA**, with the admin's note if there is one ("This belongs to another student.") and a link to email the PTA with questions.
+  - **Put back by the PTA**, with the admin's note if there is one ("This belongs to another student.") and "Questions? Email lostandfound@miralomasf.com", with the address as a link.
 - Claims the family unclaimed themselves drop off the list, and a clear-out takes the rest with it: the app assumes the family picked up what they claimed, and keeps no record of who claimed what.
 - **It wasn't there.** Items sometimes leave the bin without anyone claiming them in the app: a child spots their jacket and takes it. A family who claimed an item and couldn't find it taps *It wasn't there*, with an *Undo* bar afterward. The claim closes, and the item becomes *Removed* with the reason "not in the bin", so it stays off the grid for everyone. Admins see it under *Reported missing* (section 6) and can restore it if it turns up. Otherwise the monthly clear-out resets the list.
 

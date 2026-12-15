@@ -50,9 +50,12 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/ite
   }
 
   const contact = (
-    <a href={`mailto:${config.contactEmail}`} className="font-bold">
-      email the PTA
-    </a>
+    <>
+      email{" "}
+      <a href={`mailto:${config.contactEmail}`} className="font-bold">
+        {config.contactEmail}
+      </a>
+    </>
   );
 
   return (

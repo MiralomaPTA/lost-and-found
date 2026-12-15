@@ -149,7 +149,7 @@ export function ClaimsProvider({
           return result.message;
         case "taken":
           set(target.id, { kind: "taken" });
-          announce(`Someone just claimed the ${target.label.toLowerCase()}. If it's yours, email the PTA.`);
+          announce(`Someone just claimed the ${target.label.toLowerCase()}. If it's yours, email ${contactEmail}.`);
           return null;
         case "gone":
           set(target.id, { kind: "gone", message: result.message });
@@ -161,7 +161,7 @@ export function ClaimsProvider({
           return result.message;
       }
     },
-    [set, announce, rememberNamed, bin],
+    [set, announce, rememberNamed, bin, contactEmail],
   );
 
   const claim = useCallback(

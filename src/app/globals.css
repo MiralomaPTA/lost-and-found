@@ -43,6 +43,10 @@
   a:hover {
     color: var(--color-brand-dark);
   }
+  /* The contact address is long: let it wrap in small cards on a phone. */
+  a[href^="mailto:"] {
+    overflow-wrap: anywhere;
+  }
 }
 
 @utility card {

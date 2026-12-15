@@ -1,6 +1,7 @@
 "use server";
 
 import { logActivity } from "@/server/activity";
+import { config } from "@/server/config";
 import { getDeps } from "@/server/deps";
 import { ConflictError } from "@/server/docs";
 import { addedWithRef, changeItems, changeTags, CLIENT_REF, ITEM_ID, undoAdd, type AdderUndo, type Item, type TagChange } from "@/server/items";
@@ -48,7 +49,7 @@ export async function undoAddAction(itemId: unknown): Promise<ItemChangeResult> 
       const messages = {
         gone: GONE,
         taken: "Someone has already claimed it, so it stays on the list.",
-        late: `It's been up too long to undo here. Email the PTA to have it taken down.`,
+        late: `It's been up too long to undo here. Email ${config.contactEmail} to have it taken down.`,
       };
       return { ok: false, message: messages[outcome.reason] };
     }
