@@ -39,6 +39,8 @@ export const config = {
    * production build without it fails instead of showing a made-up address.
    */
   contactEmail: isProduction ? required("CONTACT_EMAIL") : env.CONTACT_EMAIL || "lostandfound@example.org",
+  /** The PTA's own page, linked from the footer. Without it the footer names the PTA with no link. */
+  ptaUrl: env.PTA_URL || null,
   localDataDir: env.LOCAL_DATA_DIR ?? ".data",
   /** How long a read of a JSON file is reused. This server's own writes refresh it at once. */
   docCacheMs: 3000,
@@ -60,6 +62,13 @@ export function r2Config() {
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     accessKeyId: required("R2_ACCESS_KEY_ID"),
     secretAccessKey: required("R2_SECRET_ACCESS_KEY"),
-    bucket: env.R2_BUCKET || "miraloma-pta-lost-and-found",
+    bucket: required("R2_BUCKET"),
   };
 }
+
+/**
+ * The R2 settings are checked when a production server starts, and so during
+ * the build too: a missing one fails the deploy, and the live site keeps the
+ * last good one, instead of every request failing.
+ */
+if (isProduction && storage === "r2") r2Config();
