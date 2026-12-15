@@ -4,7 +4,7 @@ A small Next.js app that puts the school's lost-and-found bin online. Anyone wit
 
 Everything the app keeps lives in one Cloudflare R2 bucket: a few JSON files and the photos. The app runs on Vercel, like [reimburse-me](https://github.com/MiralomaPTA/reimburse-me) and [asset-manager](https://github.com/MiralomaPTA/asset-manager), and sends no email.
 
-**Status: Phase 1 is built.** Everything in the spec's Phase 1 is in: the school code, the admin code and remembered phones; the grid, the item page, claiming and *My items*; bulk add and adding one from a photo; *Fix tags*; the admin section (*Items*, *Claims*, *Clear out* and *Settings*); and the help page at `/help`. Next: the pilot (see *Before the pilot* below).
+**Status: the pilot is running.** One grade has the link and the code. After the grade's two weeks, they go to the whole school through the Dragon Digest. Everything in the spec's Phase 1 is built: the school code, the admin code and remembered phones; the grid, the item page, claiming and *My items*; bulk add and adding one from a photo; *Fix tags*; the admin section (*Items*, *Claims*, *Clear out* and *Settings*); and the help page at `/help`.
 
 ## Run it locally
 
@@ -60,11 +60,11 @@ One-time steps, mostly in other people's dashboards. The spec's *Rollout plan* h
    - Add the site's domain, then add the CNAME record Vercel shows wherever the PTA's DNS is managed.
    - **Done Nov 21, 2026: the site is live.**
 5. **Codes.** Pick the first school code (a short word for the Dragon Digest and the sign at the bin) and the first admin code (three random words, for admins only; the app refuses anything shorter than three words of three or more letters). The admin code goes in `INITIAL_ADMIN_CODE`. Then open the site, type the admin code in the code box, and set the school code on Settings; until then only admins can get in. **Done Nov 21, 2026.**
-6. **Photo spot.** Set up a spot by the bin with good light and a plain lime-green poster board as the backdrop (spec open question 11).
+6. **Photo spot.** Set up a spot by the bin with good light and a plain lime-green poster board as the backdrop (spec open question 11). **Done by Dec 15, 2026.**
 
 ## Before the pilot
 
-Once Phase 0 is done and `main` is deployed:
+**Done by Dec 15, 2026: all five steps.** They ran once Phase 0 was done and `main` was deployed, and stay here as a record:
 
 1. **Settings.** On the admin phone, check *Where the bin is* (it starts as "by the main office"), and the types and colors lists.
 2. **Try it on two phones.** Add an item with each add screen, claim one from another phone, unclaim it, mark one *It wasn't there*, then remove and restore one from the admin section.
